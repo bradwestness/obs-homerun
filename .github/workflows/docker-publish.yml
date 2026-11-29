@@ -148,7 +148,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git fetch --tags origin
+          git fetch --tags --force origin
 
           if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
             TAG="${{ github.ref_name }}"
@@ -292,7 +292,7 @@ jobs:
           TAG: ${{ needs.check-version.outputs.tag }}
         run: |
           echo "Publishing GitHub release for tag: ${TAG}"
-          git fetch --tags origin
+          git fetch --tags --force origin
           TAG_NOTES=$(git tag -l --format='%(contents)' "$TAG" 2>/dev/null || true)
           if [ -n "$TAG_NOTES" ]; then
             gh release create "$TAG" \
