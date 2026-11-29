@@ -145,6 +145,8 @@ pub async fn handle_stream(
     let stream_config = Arc::clone(&config);
 
     tokio::spawn(async move {
+        let _viewer_guard = stream_config.metrics.track_viewer();
+
         // Send initial buffered chunk
         if let Err(e) = duplex_write.write_all(&initial_buf).await {
             debug!("[Stream] Client disconnected before initial buffer sent: {e}");

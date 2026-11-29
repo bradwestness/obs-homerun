@@ -1,5 +1,8 @@
 use axum::{routing::get, Router};
-use obs_homerun::{config::Config, handlers, ssdp, stream};
+use obs_homerun::{
+    config::{Config, MediaMtxState, RuntimeMetrics},
+    handlers, ssdp, status, stream,
+};
 use std::sync::Arc;
 use tracing::{info, warn};
 
@@ -100,6 +103,7 @@ fn discover_mediamtx() -> (Option<std::path::PathBuf>, Option<std::path::PathBuf
 fn spawn_mediamtx_supervisor(
     bin: std::path::PathBuf,
     config: Option<std::path::PathBuf>,
+    metrics: Arc<RuntimeMetrics>,
     mut shutdown_rx: tokio::sync::watch::Receiver<bool>,
 ) -> tokio::task::JoinHandle<()> {
     tokio::spawn(async move {
@@ -125,11 +129,13 @@ fn spawn_mediamtx_supervisor(
 
             match cmd.spawn() {
                 Ok(mut child) => {
+                    metrics.set_mediamtx_state(MediaMtxState::EmbeddedRunning);
                     tokio::select! {
                         res = child.wait() => {
                             if *shutdown_rx.borrow() {
                                 break;
                             }
+                            metrics.set_mediamtx_state(MediaMtxState::EmbeddedRestarting);
                             match res {
                                 Ok(status) => {
                                     warn!(
@@ -155,6 +161,7 @@ fn spawn_mediamtx_supervisor(
                     if *shutdown_rx.borrow() {
                         break;
                     }
+                    metrics.set_mediamtx_state(MediaMtxState::EmbeddedRestarting);
                     warn!("[MediaMTX] Failed to spawn MediaMTX: {e}. Retrying in 2s...");
                     tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
                 }
@@ -214,13 +221,24 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             info!("[Init] No local MediaMTX binary found. Expecting external MediaMTX service.");
             None
         },
-        |bin| Some(spawn_mediamtx_supervisor(bin, config_path, shutdown_rx)),
+        |bin| {
+            Some(spawn_mediamtx_supervisor(
+                bin,
+                config_path,
+                Arc::clone(&config.metrics),
+                shutdown_rx,
+            ))
+        },
     );
 
     // Start SSDP background task
     tokio::spawn(ssdp::run_ssdp(Arc::clone(&config)));
 
     let app = Router::new()
+        .route("/", get(status::handle_index))
+        .route("/ui/status", get(status::handle_status_partial))
+        .route("/static/htmx.min.js", get(status::handle_htmx_js))
+        .route("/static/style.css", get(status::handle_style_css))
         .route("/discover.json", get(handlers::handle_discover))
         .route("/lineup.json", get(handlers::handle_lineup))
         .route("/dms/device.xml", get(handlers::handle_device_xml))

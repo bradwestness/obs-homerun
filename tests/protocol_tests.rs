@@ -5,11 +5,16 @@ use axum::{
     response::IntoResponse,
 };
 use obs_homerun::{
-    config::{generate_uuid, Config},
+    config::{generate_uuid, Config, MediaMtxState},
     handlers::{handle_connection_manager, handle_content_directory},
+    status::{
+        format_uptime, handle_htmx_js, handle_index, handle_status_partial, handle_style_css,
+        parse_rtsp_host_port,
+    },
     stream::handle_stream,
 };
 use std::sync::Arc;
+use std::time::Duration;
 
 #[test]
 fn test_uuid_generation() {
@@ -34,7 +39,7 @@ fn test_uuid_generation() {
 fn test_config_defaults() {
     let config = Config::from_env();
     assert_eq!(config.channel_number, "1.1");
-    assert_eq!(config.buffer_sec, 3.0);
+    assert!((config.buffer_sec - 3.0).abs() < f64::EPSILON);
     assert_eq!(config.half_buffer, "1.5");
     assert_eq!(config.audio_codec, "ac3");
     assert_eq!(config.http_port, 5004);
@@ -146,4 +151,77 @@ async fn test_stream_head() {
         .unwrap();
     assert!(cf.contains("DLNA.ORG_OP=00"));
     assert!(cf.contains("AVC_TS_HD_60_AC3_ISO"));
+}
+
+#[test]
+fn test_runtime_metrics_viewer_guard_and_mediamtx_state() {
+    let config = Config::from_env();
+    assert_eq!(config.metrics.active_viewers(), 0);
+    assert_eq!(config.metrics.total_connections(), 0);
+    assert_eq!(config.metrics.mediamtx_state(), MediaMtxState::External);
+
+    {
+        let _g1 = config.metrics.track_viewer();
+        let _g2 = config.metrics.track_viewer();
+        assert_eq!(config.metrics.active_viewers(), 2);
+        assert_eq!(config.metrics.total_connections(), 2);
+    }
+
+    assert_eq!(config.metrics.active_viewers(), 0);
+    assert_eq!(config.metrics.total_connections(), 2);
+
+    config
+        .metrics
+        .set_mediamtx_state(MediaMtxState::EmbeddedRunning);
+    assert_eq!(
+        config.metrics.mediamtx_state(),
+        MediaMtxState::EmbeddedRunning
+    );
+}
+
+#[test]
+fn test_parse_rtsp_host_port_and_format_uptime() {
+    assert_eq!(
+        parse_rtsp_host_port("rtsp://127.0.0.1:8554/live/stream").as_deref(),
+        Some("127.0.0.1:8554")
+    );
+    assert_eq!(
+        parse_rtsp_host_port("rtsp://user:pass@10.0.0.5/live").as_deref(),
+        Some("10.0.0.5:554")
+    );
+    assert_eq!(
+        parse_rtsp_host_port("rtsp://[::1]:8554/live").as_deref(),
+        Some("[::1]:8554")
+    );
+    assert_eq!(parse_rtsp_host_port("http://example.com"), None);
+
+    assert_eq!(format_uptime(Duration::from_secs(42)), "42s");
+    assert_eq!(format_uptime(Duration::from_secs(125)), "2m 05s");
+    assert_eq!(format_uptime(Duration::from_secs(3661)), "1h 01m 01s");
+    assert_eq!(format_uptime(Duration::from_secs(90_061)), "1d 01h 01m 01s");
+}
+
+#[tokio::test]
+async fn test_status_page_htmx_partial_and_assets() {
+    let config = Arc::new(Config::from_env());
+    config
+        .metrics
+        .set_mediamtx_state(MediaMtxState::EmbeddedRunning);
+
+    let index_html = handle_index(State(Arc::clone(&config))).await.0;
+    assert!(index_html.contains("OBS HomeRun"));
+    assert!(index_html.contains("hx-get=\"/ui/status\""));
+    assert!(index_html.contains("hx-trigger=\"every 3s\""));
+    assert!(index_html.contains("/static/htmx.min.js"));
+    assert!(index_html.contains("/discover.json"));
+
+    let partial_html = handle_status_partial(State(config)).await.0;
+    assert!(partial_html.contains("id=\"status-panel\""));
+    assert!(partial_html.contains("hx-swap-oob=\"true\""));
+    assert!(partial_html.contains("Embedded · Running"));
+
+    let js_resp = handle_htmx_js().await.into_response();
+    assert_eq!(js_resp.status(), StatusCode::OK);
+    let css_resp = handle_style_css().await.into_response();
+    assert_eq!(css_resp.status(), StatusCode::OK);
 }

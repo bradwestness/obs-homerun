@@ -1,5 +1,107 @@
 use md5::{Digest, Md5};
 use std::net::UdpSocket;
+use std::sync::{
+    atomic::{AtomicU64, AtomicU8, AtomicUsize, Ordering},
+    Arc,
+};
+use std::time::{Duration, Instant};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum MediaMtxState {
+    External = 0,
+    EmbeddedRunning = 1,
+    EmbeddedRestarting = 2,
+}
+
+impl MediaMtxState {
+    const fn from_u8(val: u8) -> Self {
+        match val {
+            1 => Self::EmbeddedRunning,
+            2 => Self::EmbeddedRestarting,
+            _ => Self::External,
+        }
+    }
+
+    #[must_use]
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::External => "External",
+            Self::EmbeddedRunning => "Embedded · Running",
+            Self::EmbeddedRestarting => "Embedded · Restarting",
+        }
+    }
+}
+
+#[derive(Debug)]
+pub struct RuntimeMetrics {
+    started_at: Instant,
+    active_viewers: AtomicUsize,
+    total_connections: AtomicU64,
+    mediamtx_state: AtomicU8,
+}
+
+impl Default for RuntimeMetrics {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl RuntimeMetrics {
+    #[must_use]
+    pub fn new() -> Self {
+        Self {
+            started_at: Instant::now(),
+            active_viewers: AtomicUsize::new(0),
+            total_connections: AtomicU64::new(0),
+            mediamtx_state: AtomicU8::new(MediaMtxState::External as u8),
+        }
+    }
+
+    #[must_use]
+    pub fn uptime(&self) -> Duration {
+        self.started_at.elapsed()
+    }
+
+    #[must_use]
+    pub fn active_viewers(&self) -> usize {
+        self.active_viewers.load(Ordering::Relaxed)
+    }
+
+    #[must_use]
+    pub fn total_connections(&self) -> u64 {
+        self.total_connections.load(Ordering::Relaxed)
+    }
+
+    #[must_use]
+    pub fn mediamtx_state(&self) -> MediaMtxState {
+        MediaMtxState::from_u8(self.mediamtx_state.load(Ordering::Relaxed))
+    }
+
+    pub fn set_mediamtx_state(&self, state: MediaMtxState) {
+        self.mediamtx_state.store(state as u8, Ordering::Relaxed);
+    }
+
+    #[must_use]
+    pub fn track_viewer(self: &Arc<Self>) -> ViewerGuard {
+        self.active_viewers.fetch_add(1, Ordering::Relaxed);
+        self.total_connections.fetch_add(1, Ordering::Relaxed);
+        ViewerGuard {
+            metrics: Arc::clone(self),
+        }
+    }
+}
+
+#[derive(Debug)]
+pub struct ViewerGuard {
+    metrics: Arc<RuntimeMetrics>,
+}
+
+impl Drop for ViewerGuard {
+    fn drop(&mut self) {
+        self.metrics.active_viewers.fetch_sub(1, Ordering::Relaxed);
+    }
+}
 
 #[derive(Clone, Debug)]
 pub struct Config {
@@ -13,6 +115,7 @@ pub struct Config {
     pub audio_codec: String,
     pub audio_bitrate: String,
     pub device_uuid: String,
+    pub metrics: Arc<RuntimeMetrics>,
 }
 
 #[must_use]
@@ -92,6 +195,7 @@ impl Config {
             audio_codec,
             audio_bitrate,
             device_uuid,
+            metrics: Arc::new(RuntimeMetrics::new()),
         }
     }
 
