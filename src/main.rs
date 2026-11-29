@@ -238,6 +238,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/", get(status::handle_index))
         .route("/ui/status", get(status::handle_status_partial))
         .route("/static/htmx.min.js", get(status::handle_htmx_js))
+        .route("/static/pico.min.css", get(status::handle_pico_css))
         .route("/static/style.css", get(status::handle_style_css))
         .route("/discover.json", get(handlers::handle_discover))
         .route("/lineup.json", get(handlers::handle_lineup))

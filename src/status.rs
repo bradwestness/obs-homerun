@@ -9,6 +9,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 const HTMX_JS: &str = include_str!("assets/htmx.min.js");
+const PICO_CSS: &str = include_str!("assets/pico.min.css");
 const STYLE_CSS: &str = include_str!("assets/style.css");
 
 /// Extract `host:port` from an RTSP URL (defaulting to port `554`).
@@ -107,9 +108,8 @@ pub fn render_status_panel(config: &Config, rtsp_reachable: bool, include_oob: b
     };
 
     html! {
-        section
+        article
             id="status-panel"
-            class="card"
             hx-get="/ui/status"
             hx-trigger="every 3s"
             hx-swap="outerHTML"
@@ -118,7 +118,7 @@ pub fn render_status_panel(config: &Config, rtsp_reachable: bool, include_oob: b
                 h2 { "Live Status" }
                 button
                     type="button"
-                    class="ghost"
+                    class="outline secondary"
                     hx-get="/ui/status"
                     hx-target="#status-panel"
                     hx-swap="outerHTML"
@@ -169,7 +169,7 @@ pub fn render_status_page(config: &Config, rtsp_reachable: bool) -> Markup {
 
     html! {
         (DOCTYPE)
-        html lang="en" {
+        html lang="en" data-theme="dark" {
             head {
                 meta charset="UTF-8";
                 meta name="viewport" content="width=device-width, initial-scale=1.0";
@@ -177,12 +177,13 @@ pub fn render_status_page(config: &Config, rtsp_reachable: bool) -> Markup {
                 link
                     rel="icon"
                     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📺</text></svg>";
+                link rel="stylesheet" href="/static/pico.min.css";
                 link rel="stylesheet" href="/static/style.css";
                 script src="/static/htmx.min.js" defer {}
             }
             body {
-                div class="wrap" {
-                    header {
+                main class="container" {
+                    header class="page-header" {
                         h1 {
                             "📺 " (config.friendly_name) " "
                             span class="badge" { "v" (version) }
@@ -192,8 +193,8 @@ pub fn render_status_page(config: &Config, rtsp_reachable: bool) -> Markup {
 
                     (render_status_panel(config, rtsp_reachable, false))
 
-                    section class="card" {
-                        h2 { "Tuner Configuration" }
+                    article {
+                        div class="card-head" { h2 { "Tuner Configuration" } }
                         dl class="kv-list" {
                             div class="kv" {
                                 dt { "Channel" }
@@ -222,8 +223,8 @@ pub fn render_status_page(config: &Config, rtsp_reachable: bool) -> Markup {
                         }
                     }
 
-                    section class="card" {
-                        h2 { "Endpoints & Diagnostics" }
+                    article {
+                        div class="card-head" { h2 { "Endpoints & Diagnostics" } }
                         div class="endpoints" {
                             a class="endpoint" href=(stream_path) {
                                 strong { "MPEG-TS Channel Stream" }
@@ -277,6 +278,23 @@ pub async fn handle_htmx_js() -> impl IntoResponse {
             ),
         ],
         HTMX_JS,
+    )
+}
+
+pub async fn handle_pico_css() -> impl IntoResponse {
+    (
+        StatusCode::OK,
+        [
+            (
+                header::CONTENT_TYPE,
+                HeaderValue::from_static("text/css; charset=utf-8"),
+            ),
+            (
+                header::CACHE_CONTROL,
+                HeaderValue::from_static("public, max-age=3600"),
+            ),
+        ],
+        PICO_CSS,
     )
 }
 
