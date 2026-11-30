@@ -2,7 +2,7 @@
   <img src="assets/logo.png" alt="OBS HomeRun logo" width="160" />
 </p>
 
-# OBS HomeRun ⚾📺
+# OBS HomeRun
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Container Image](https://img.shields.io/badge/Container-ghcr.io-blue?logo=docker)](https://github.com/bradwestness/obs-homerun/pkgs/container/obs-homerun)
