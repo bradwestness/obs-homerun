@@ -11,6 +11,7 @@ use std::time::Duration;
 const HTMX_JS: &str = include_str!("assets/htmx.min.js");
 const PICO_CSS: &str = include_str!("assets/pico.min.css");
 const STYLE_CSS: &str = include_str!("assets/style.css");
+const LOGO_PNG: &[u8] = include_bytes!("assets/logo.png");
 
 /// Extract `host:port` from an RTSP URL (defaulting to port `554`).
 #[must_use]
@@ -174,9 +175,7 @@ pub fn render_status_page(config: &Config, rtsp_reachable: bool) -> Markup {
                 meta charset="UTF-8";
                 meta name="viewport" content="width=device-width, initial-scale=1.0";
                 title { (config.friendly_name) " · Status" }
-                link
-                    rel="icon"
-                    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📺</text></svg>";
+                link rel="icon" type="image/png" href="/static/logo.png";
                 link rel="stylesheet" href="/static/pico.min.css";
                 link rel="stylesheet" href="/static/style.css";
                 script src="/static/htmx.min.js" defer {}
@@ -185,7 +184,8 @@ pub fn render_status_page(config: &Config, rtsp_reachable: bool) -> Markup {
                 main class="container" {
                     header class="page-header" {
                         h1 {
-                            "📺 " (config.friendly_name) " "
+                            img src="/static/logo.png" alt="" class="brand-logo" width="32" height="32";
+                            (config.friendly_name) " "
                             span class="badge" { "v" (version) }
                         }
                         (live_pill(viewers, rtsp_reachable, false))
@@ -312,5 +312,19 @@ pub async fn handle_style_css() -> impl IntoResponse {
             ),
         ],
         STYLE_CSS,
+    )
+}
+
+pub async fn handle_logo_png() -> impl IntoResponse {
+    (
+        StatusCode::OK,
+        [
+            (header::CONTENT_TYPE, HeaderValue::from_static("image/png")),
+            (
+                header::CACHE_CONTROL,
+                HeaderValue::from_static("public, max-age=86400"),
+            ),
+        ],
+        LOGO_PNG,
     )
 }

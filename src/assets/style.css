@@ -25,6 +25,12 @@ main.container {
   gap: 0.6rem;
 }
 
+.brand-logo {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+}
+
 .badge {
   font-size: 0.72rem;
   font-weight: 600;

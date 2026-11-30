@@ -221,6 +221,15 @@ impl Config {
     <modelURL>https://github.com/bradwestness/obs-homerun</modelURL>
     <serialNumber>107BDESK</serialNumber>
     <UDN>uuid:{uuid}</UDN>
+    <iconList>
+      <icon>
+        <mimetype>image/png</mimetype>
+        <width>512</width>
+        <height>512</height>
+        <depth>32</depth>
+        <url>/static/logo.png</url>
+      </icon>
+    </iconList>
     <serviceList>
       <service>
         <serviceType>urn:schemas-upnp-org:service:ConnectionManager:1</serviceType>

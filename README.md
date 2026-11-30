@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.png" alt="OBS HomeRun logo" width="160" />
+</p>
+
 # OBS HomeRun ⚾📺
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
