@@ -1,0 +1,23 @@
+base_url = "https://obshomerun.westness.cc"
+title = "OBS HomeRun"
+description = "Turn your OBS Studio stream into a virtual HDTV tuner for Smart TVs. Zero TV apps, zero GPU overhead, ~14 MB idle RAM."
+default_language = "en"
+compile_sass = false
+build_search_index = false
+generate_feeds = false
+
+[markdown]
+smart_punctuation = false
+external_links_target_blank = false
+
+[markdown.highlighting]
+style = "inline"
+light_theme = "github-light"
+dark_theme = "github-dark"
+add_color_scheme = false
+
+[extra]
+repo_url = "https://github.com/bradwestness/obs-homerun"
+image_ref = "ghcr.io/bradwestness/obs-homerun:latest"
+blog_post_url = "https://brad.westness.cc/2026/10/07/introducing-obs-homerun/"
+author_url = "https://brad.westness.cc"

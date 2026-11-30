@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header class="section-head">
+    <h1>Documentation</h1>
+    <p>Guides for hosting OBS HomeRun, tuning OBS Studio encoders, and configuring your home network.</p>
+</header>
+
+<div class="card-grid">
+    {% for doc in section.pages %}
+    <a class="info-card guide-card" href="{{ doc.path }}">
+        <h3>{{ doc.title }}</h3>
+        {% if doc.description %}
+        <p>{{ doc.description }}</p>
+        {% endif %}
+        <span class="guide-link">Read guide &rarr;</span>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    {%- set page_title = config.title ~ " — Virtual HDTV Tuner for OBS Studio" -%}
+    {%- set page_desc = config.description -%}
+    {%- set page_url = current_url | default(value=config.base_url ~ "/") -%}
+    {%- if page is defined and page.title -%}
+        {%- set page_title = page.title ~ " | " ~ config.title -%}
+        {%- if page.description -%}{%- set page_desc = page.description -%}{%- endif -%}
+        {%- set page_url = page.permalink -%}
+    {%- elif section is defined and section.title and section.path != "/" -%}
+        {%- set page_title = section.title ~ " | " ~ config.title -%}
+        {%- if section.description -%}{%- set page_desc = section.description -%}{%- endif -%}
+        {%- set page_url = section.permalink -%}
+    {%- endif -%}
+    <title>{{ page_title }}</title>
+    <meta name="description" content="{{ page_desc }}" />
+    <link rel="canonical" href="{{ page_url }}" />
+
+    <meta property="og:title" content="{{ page_title }}" />
+    <meta property="og:description" content="{{ page_desc }}" />
+    <meta property="og:url" content="{{ page_url }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="{{ config.base_url }}/logo.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="{{ page_title }}" />
+    <meta name="twitter:description" content="{{ page_desc }}" />
+    <meta name="twitter:image" content="{{ config.base_url }}/logo.png" />
+
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <meta name="theme-color" content="#f7f3e6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#12284b" media="(prefers-color-scheme: dark)" />
+
+    <script>
+    (function () {
+        try {
+            var saved = localStorage.getItem("obs-homerun-theme");
+            if (saved === "light" || saved === "dark") {
+                document.documentElement.setAttribute("data-theme", saved);
+            }
+        } catch (e) {}
+    })();
+    </script>
+
+    <link rel="stylesheet" href="/pico.min.css" />
+    <link rel="stylesheet" href="/style.css" />
+</head>
+
+<body>
+    {%- set nav_path = current_path | default(value="") -%}
+    <header class="site-header">
+        <nav class="container" aria-label="Primary">
+            <ul>
+                <li>
+                    <a class="brand" href="/">
+                        <img src="/logo.png" alt="" width="34" height="34" />
+                        <span>OBS HomeRun</span>
+                    </a>
+                </li>
+            </ul>
+            <ul>
+                <li><a href="/#quick-start">Quick Start</a></li>
+                <li><a href="/docs/"{% if nav_path is starting_with(pat="/docs/") %} aria-current="page"{% endif %}>Docs</a></li>
+                <li><a href="{{ config.extra.repo_url }}" target="_blank" rel="noopener">GitHub</a></li>
+                <li>
+                    <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme" title="Switch color theme">
+                        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container{% block main_class %}{% endblock %}">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>OBS HomeRun &middot; MIT Licensed &middot; Built in Rust by <a href="{{ config.extra.author_url }}">Brad Westness</a></p>
+            <ul class="footer-links">
+                <li><a href="/docs/">Docs</a></li>
+                <li><a href="{{ config.extra.repo_url }}" target="_blank" rel="noopener">GitHub</a></li>
+                <li><a href="{{ config.extra.blog_post_url }}">Launch Post</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script>
+    (function () {
+        var btn = document.getElementById("theme-toggle");
+        if (!btn) return;
+        var mq = window.matchMedia("(prefers-color-scheme: dark)");
+        var root = document.documentElement;
+        btn.addEventListener("click", function () {
+            var current = root.getAttribute("data-theme") || (mq.matches ? "dark" : "light");
+            var next = current === "dark" ? "light" : "dark";
+            var sys = mq.matches ? "dark" : "light";
+            try {
+                if (next === sys) {
+                    root.removeAttribute("data-theme");
+                    localStorage.removeItem("obs-homerun-theme");
+                } else {
+                    root.setAttribute("data-theme", next);
+                    localStorage.setItem("obs-homerun-theme", next);
+                }
+            } catch (e) {}
+        });
+    })();
+    </script>
+</body>
+
+</html>

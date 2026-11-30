@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+    <div>
+        <p class="eyebrow">Rust &middot; UPnP / DLNA &middot; Virtual HDTV Tuner</p>
+        <h1 id="hero-title">Turn OBS Studio into a virtual HDTV tuner for Smart TVs.</h1>
+        <p class="lead">
+            Zero TV apps to install. No typing IP addresses into a clunky TV browser.
+            Stream your PC desktop or games natively to Samsung, LG, Sony, Roku, and any DLNA Smart TV as Channel 1.1.
+        </p>
+        <div class="hero-actions">
+            <a role="button" href="#quick-start">Quick Start</a>
+            <a role="button" class="outline" href="/docs/">Read the Docs</a>
+            <a role="button" class="secondary outline" href="{{ config.extra.repo_url }}" target="_blank" rel="noopener">GitHub</a>
+        </div>
+    </div>
+    <div class="hero-art">
+        <img src="/logo.png" alt="OBS HomeRun retro rabbit-ears TV logo with OBS Studio emblem on screen" width="272" height="272" />
+    </div>
+</section>
+
+<section class="stat-strip" aria-label="Key metrics">
+    <div class="stat-card">
+        <strong>~14 MB RAM</strong>
+        <span>Idle footprint (Rust + MediaMTX)</span>
+    </div>
+    <div class="stat-card">
+        <strong>0% GPU</strong>
+        <span>Stream-copy video remuxing</span>
+    </div>
+    <div class="stat-card">
+        <strong>Zero TV Apps</strong>
+        <span>Native SSDP / DLNA discovery</span>
+    </div>
+    <div class="stat-card">
+        <strong>amd64 &amp; arm64</strong>
+        <span>Single multi-arch container</span>
+    </div>
+</section>
+
+<section class="section" aria-labelledby="pipeline-title">
+    <div class="section-head">
+        <h2 id="pipeline-title">How It Works</h2>
+        <p>A lightweight local broadcast bridge that speaks native HDTV tuner protocols so your TV locks on in ~1 second.</p>
+    </div>
+    <div class="pipeline">
+        <div class="pipe-step">
+            <span class="step-num">1 &middot; RTMP :1935</span>
+            <h3>OBS Studio</h3>
+            <p>Stream H.264 video from OBS to <code>rtmp://localhost:1935/live</code> using NVENC, AMF, QuickSync, VideoToolbox, or x264.</p>
+        </div>
+        <div class="pipe-step">
+            <span class="step-num">2 &middot; RTSP :8554</span>
+            <h3>MediaMTX Ingest</h3>
+            <p>Holds the live feed in an internal lightweight socket buffer with zero FFmpeg overhead until a TV tunes in.</p>
+        </div>
+        <div class="pipe-step">
+            <span class="step-num">3 &middot; SSDP :1900</span>
+            <h3>OBS HomeRun</h3>
+            <p>Announces a virtual ATSC tuner over SSDP, injects SPS/PPS headers on keyframes, transcodes audio to AC-3, and pads jitter.</p>
+        </div>
+        <div class="pipe-step">
+            <span class="step-num">4 &middot; HTTP :5004</span>
+            <h3>Smart TV</h3>
+            <p>Open your TV&rsquo;s native Inputs or Media Devices list, pick <strong>OBS HomeRun &rarr; Channel 1.1</strong>, and watch.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section" aria-labelledby="features-title">
+    <div class="section-head">
+        <h2 id="features-title">Built for Reliable Living-Room Streaming</h2>
+        <p>Solves the exact failure modes that break generic DLNA media servers and wireless screen casting.</p>
+    </div>
+    <div class="card-grid">
+        <article class="info-card">
+            <h3>Mid-Stream Decoder Lock</h3>
+            <p>Injects H.264 SPS/PPS parameter sets into every keyframe (<code>dump_extra</code>) so hardware TV decoders lock on immediately when you tune in mid-stream.</p>
+        </article>
+        <article class="info-card">
+            <h3>ATSC Dolby Digital Audio</h3>
+            <p>Converts audio on the fly to broadcast-standard AC-3 (or optional passthrough) for universal Smart TV compatibility.</p>
+        </article>
+        <article class="info-card">
+            <h3>Jitter-Free Playback</h3>
+            <p>Maintains a configurable ~3-second clock cushion (<code>muxdelay</code>/<code>muxpreload</code>) so Wi-Fi micro-stutters don&rsquo;t trigger endless loading wheels.</p>
+        </article>
+        <article class="info-card">
+            <h3>On-Demand FFmpeg</h3>
+            <p>FFmpeg only spawns when a TV actively watches and is terminated immediately when the TV disconnects—leaving idle CPU at 0.0%.</p>
+        </article>
+        <article class="info-card">
+            <h3>Built-in Status Dashboard</h3>
+            <p>Visit <code>http://&lt;host&gt;:5004/</code> for a live HTMX status page showing active viewers, RTSP ingest health, and tuner endpoints.</p>
+        </article>
+        <article class="info-card">
+            <h3>DVR &amp; Media Server Ready</h3>
+            <p>Need recording or time-shifting? Point Plex Live TV, Jellyfin, Kodi, or Channels DVR at <code>/auto/v1.1</code> and <code>/discover.json</code>.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section" id="quick-start" aria-labelledby="quickstart-title">
+    <div class="section-head">
+        <h2 id="quickstart-title">Quick Start</h2>
+        <p>Run with host networking (<code>--net=host</code> / <code>Network=host</code>) so SSDP multicast discovery reaches your LAN.</p>
+    </div>
+
+    <h3>Podman Quadlet (Linux / Bazzite / SteamOS / Fedora)</h3>
+    <p>Save as <code>~/.config/containers/systemd/obs-homerun.container</code>:</p>
+    <pre><code>[Unit]
+Description=OBS HomeRun - Virtual HDTV Tuner
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=ghcr.io/bradwestness/obs-homerun:latest
+ContainerName=obs-homerun
+Network=host
+Pull=newer
+AutoUpdate=registry
+Environment="FRIENDLY_NAME=OBS HomeRun"
+Environment=CHANNEL_NUMBER=1.1
+Environment=BUFFER_SECONDS=3.0
+
+[Install]
+WantedBy=default.target</code></pre>
+    <pre><code>systemctl --user daemon-reload
+systemctl --user start obs-homerun.service
+loginctl enable-linger $USER</code></pre>
+
+    <h3>Docker Compose (Linux &amp; NAS)</h3>
+    <pre><code>services:
+  obs-homerun:
+    image: ghcr.io/bradwestness/obs-homerun:latest
+    container_name: obs-homerun
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      - FRIENDLY_NAME=OBS HomeRun
+      - CHANNEL_NUMBER=1.1
+      - BUFFER_SECONDS=3.0</code></pre>
+
+    <h3>OBS Studio Stream Settings</h3>
+    <p>In OBS Studio &rarr; <strong>Settings</strong> &rarr; <strong>Stream</strong>, pick <strong>Custom&hellip;</strong>, set Server to <code>rtmp://localhost:1935/live</code> (or your NAS IP), Stream Key to <code>stream</code>, and in <strong>Output</strong> use H.264 CBR with <strong>Keyframe Interval: 1 s</strong> and <strong>Max B-frames: 0</strong>.</p>
+</section>
+
+<section class="section" aria-labelledby="guides-title">
+    <div class="section-head">
+        <h2 id="guides-title">Documentation</h2>
+        <p>Step-by-step setup guides for every OS, GPU encoder, and home network.</p>
+    </div>
+    <div class="card-grid">
+        <a class="info-card guide-card" href="/docs/host-os-setup/">
+            <h3>Container Setup Guide</h3>
+            <p>Podman Quadlets with auto-updates, Docker Compose, Windows 11 WSL2 mirrored networking, macOS, and Synology/TrueNAS/Unraid.</p>
+            <span class="guide-link">Read guide &rarr;</span>
+        </a>
+        <a class="info-card guide-card" href="/docs/obs-configuration/">
+            <h3>OBS Studio Configuration</h3>
+            <p>Tuned recipes for NVENC, AMD AMF/VA-API, Intel QuickSync, Apple VideoToolbox, x264, ultrawide aspect ratios, and 5.1 audio.</p>
+            <span class="guide-link">Read guide &rarr;</span>
+        </a>
+        <a class="info-card guide-card" href="/docs/network-and-troubleshooting/">
+            <h3>Network &amp; Troubleshooting</h3>
+            <p>Firewall rules (firewalld, ufw, Windows, macOS), router IGMP/multicast settings, and fixes for common discovery issues.</p>
+            <span class="guide-link">Read guide &rarr;</span>
+        </a>
+    </div>
+</section>
+{% endblock %}
