@@ -36,7 +36,7 @@ OBS HomeRun emulates a physical HDTV tuner over UPnP/DLNA using **SSDP (Simple S
 * **HTTP Tuner & DLNA Port:** `5004` (TCP)
 * **OBS Ingest Port:** `1935` (TCP - RTMP)
 
-> ⚠️ **Critical: Host Networking Required:**  
+> {{ <icon name="alert-triangle" /> }} **Critical: Host Networking Required:**  
 > When running the container, you **must** use `--net=host` (or `network_mode: host` / Quadlet `Network=host`). Bridge networks isolate the container's UDP broadcast domain, preventing SSDP multicast packets from reaching your physical home network.
 
 ---
@@ -84,7 +84,7 @@ New-NetFirewallRule -DisplayName "OBS HomeRun RTMP Ingest" -Direction Inbound -P
 1. **macOS Application Firewall:** Open **System Settings** → **Network** → **Firewall** → **Options...** and ensure `obs-homerun` and `mediamtx` are permitted to accept incoming connections.
 2. **Local Network Permission (macOS 15 Sequoia / Sonoma):** When prompted with *“obs-homerun would like to find devices on local networks”*, select **Allow**.
 
-> 💡 **Detailed Container Hosting Instructions:** For step-by-step guides using Docker, Podman, and NAS platforms across all OSs, see the [🐳 Container Hosting Guide](/docs/host-os-setup/).
+> {{ <icon name="lightbulb" /> }} **Detailed Container Hosting Instructions:** For step-by-step guides using Docker, Podman, and NAS platforms across all OSs, see the [Container Hosting Guide](/docs/host-os-setup/).
 
 ---
 
@@ -102,7 +102,7 @@ Smart TV discovery issues are almost always caused by home router multicast supp
 4. **Subnet Matching:**
    - Your PC and Smart TV must be on the same local subnet (e.g. `192.168.1.xxx / 24`). If your PC is on Ethernet and your TV is on Wi-Fi, ensure your router does not isolate wired and wireless traffic into separate VLANs.
 
-> 💡 **Wired Ethernet Advantage (vs. Wireless Casting):** Unlike wireless casting protocols (such as Miracast or AirPlay) that require peer-to-peer wireless proximity and suffer from RF interference, OBS HomeRun routes cleanly across your local network infrastructure. Streaming across wired Ethernet switches delivers a rock-solid, zero-packet-loss broadcast with crisp text and zero frame drops.
+> {{ <icon name="lightbulb" /> }} **Wired Ethernet Advantage (vs. Wireless Casting):** Unlike wireless casting protocols (such as Miracast or AirPlay) that require peer-to-peer wireless proximity and suffer from RF interference, OBS HomeRun routes cleanly across your local network infrastructure. Streaming across wired Ethernet switches delivers a rock-solid, zero-packet-loss broadcast with crisp text and zero frame drops.
 
 ---
 

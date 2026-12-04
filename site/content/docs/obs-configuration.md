@@ -38,9 +38,9 @@ In OBS Studio, open **Settings** → **Stream**:
 | **Server** | `rtmp://localhost:1935/live` *(Local)*<br/>`rtmp://<NAS-IP>:1935/live` *(NAS / Server)* | Use localhost if running locally, or your NAS/server IP (e.g. `192.168.1.50`) |
 | **Stream Key** | `stream` | Connects to `rtsp://127.0.0.1:8554/live/stream` |
 
-> 💡 **NAS & Server Deployments:** If `obs-homerun` is running on a Synology NAS, TrueNAS, Unraid, or server, enter your NAS LAN IP in the **Server** field (e.g. `rtmp://192.168.1.50:1935/live`). Your PC does not need any local services running.
+> {{ <icon name="lightbulb" /> }} **NAS & Server Deployments:** If `obs-homerun` is running on a Synology NAS, TrueNAS, Unraid, or server, enter your NAS LAN IP in the **Server** field (e.g. `rtmp://192.168.1.50:1935/live`). Your PC does not need any local services running.
 >
-> 💡 **Flatpak OBS (Linux) Note:** If you are running OBS as a Flatpak locally on the same host, `localhost` may resolve to the Flatpak sandbox. If connection fails, set **Server** to your machine's LAN IP (e.g. `rtmp://192.168.1.150:1935/live`) or `rtmp://host.containers.internal:1935/live`.
+> {{ <icon name="lightbulb" /> }} **Flatpak OBS (Linux) Note:** If you are running OBS as a Flatpak locally on the same host, `localhost` may resolve to the Flatpak sandbox. If connection fails, set **Server** to your machine's LAN IP (e.g. `rtmp://192.168.1.150:1935/live`) or `rtmp://host.containers.internal:1935/live`.
 
 ---
 
@@ -57,7 +57,7 @@ NVIDIA hardware encoding provides virtually zero performance impact on gameplay.
 * **Rate Control:** `CBR`
 * **Bitrate:** `6000 Kbps` to `12000 Kbps` (see [Network Recommendations](#5-network-bitrate-recommendations))
 * **Keyframe Interval:** `1 s`  
-  *(⚠️ **Critical:** Setting this to 1s ensures the TV locks onto the feed in ~1 second and quickly recovers from Wi-Fi drops. Default 0s/auto is 2s or 5s).*
+  *({{ <icon name="alert-triangle" /> }} **Critical:** Setting this to 1s ensures the TV locks onto the feed in ~1 second and quickly recovers from Wi-Fi drops. Default 0s/auto is 2s or 5s).*
 * **Preset:** `P5: Slow (Good Quality)` or `P6: Slower (Better Quality)`
 * **Tuning:** `High Quality` (`hq`)
 * **Multipass Mode:** `Two Passes (Quarter Resolution)`
@@ -66,7 +66,7 @@ NVIDIA hardware encoding provides virtually zero performance impact on gameplay.
 * **Psycho Visual Tuning:** `Checked`
 * **GPU:** `0` (or your secondary streaming GPU ID if multi-GPU)
 * **Max B-frames:** `0`  
-  *(⚠️ **Critical:** Zero B-frames ensures the simplest decoding pipeline for Smart TV hardware decoders).*
+  *({{ <icon name="alert-triangle" /> }} **Critical:** Zero B-frames ensures the simplest decoding pipeline for Smart TV hardware decoders).*
 
 ---
 
@@ -190,7 +190,7 @@ Because OBS HomeRun streams over your local network rather than the public inter
 | **Wi-Fi 5 / Standard 5GHz** | 1080p @ 60fps | `6000` – `8000 Kbps` |
 | **2.4 GHz Wi-Fi** | 1080p @ 60fps | `4000` – `5000 Kbps` |
 
-> 💡 **Bitrate Tip:** Broadcast TV over ATSC typically runs at 12–19 Mbps. A bitrate of `8000–12000 Kbps` with NVENC provides virtually lossless desktop and 60fps gaming quality on a 4K OLED TV.
+> {{ <icon name="lightbulb" /> }} **Bitrate Tip:** Broadcast TV over ATSC typically runs at 12–19 Mbps. A bitrate of `8000–12000 Kbps` with NVENC provides virtually lossless desktop and 60fps gaming quality on a 4K OLED TV.
 
 ---
 

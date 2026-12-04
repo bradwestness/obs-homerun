@@ -369,7 +369,23 @@ body > header.site-header {
     transform: translateY(-2px);
 }
 
+.icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+    flex-shrink: 0;
+}
+
+.site-header .theme-toggle .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
 .guide-card .guide-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     margin-top: auto;
     padding-top: 0.9rem;
     color: var(--pico-primary);
@@ -397,9 +413,19 @@ pre > code {
 
 /* Docs content */
 .doc-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.3rem;
     margin-bottom: 1rem;
     font-size: 0.88rem;
     color: var(--pico-muted-color);
+}
+
+.doc-breadcrumb .breadcrumb-sep {
+    width: 0.9rem;
+    height: 0.9rem;
+    opacity: 0.7;
 }
 
 .doc-content h2 {

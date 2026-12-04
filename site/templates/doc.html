@@ -4,7 +4,7 @@
 
 {% block content %}
 <nav class="doc-breadcrumb" aria-label="Breadcrumb">
-    <a href="/">Home</a> &rsaquo; <a href="/docs/">Docs</a> &rsaquo; <span>{{ page.title }}</span>
+    <a href="/">Home</a> {{ <icon name="chevron-right" class="breadcrumb-sep" /> }} <a href="/docs/">Docs</a> {{ <icon name="chevron-right" class="breadcrumb-sep" /> }} <span>{{ page.title }}</span>
 </nav>
 
 <article class="doc-content">
