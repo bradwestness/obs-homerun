@@ -1,20 +1,26 @@
 {% extends "base.html" %}
 
 {% block content %}
-<header class="section-head">
+<section class="page-header">
+  <div class="container">
     <h1>Documentation</h1>
     <p>Guides for hosting OBS HomeRun, tuning OBS Studio encoders, and configuring your home network.</p>
-</header>
+  </div>
+</section>
 
-<div class="card-grid">
-    {% for doc in section.pages %}
-    <a class="info-card guide-card" href="{{ doc.path }}">
+<section class="section">
+  <div class="container">
+    <div class="grid">
+      {% for doc in section.pages %}
+      <a class="link-card" href="{{ doc.path }}">
         <h3>{{ doc.title }}</h3>
         {% if doc.description %}
         <p>{{ doc.description }}</p>
         {% endif %}
-        <span class="guide-link"><span>Read guide</span> {{ <icon name="arrow-right" /> }}</span>
-    </a>
-    {% endfor %}
-</div>
+        <span class="link-card-cta"><span>Read guide</span>{{ <icon name="arrow-right" /> }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
 {% endblock %}

@@ -2,171 +2,339 @@
 
 {% block content %}
 <section class="hero" aria-labelledby="hero-title">
-    <div>
-        <p class="eyebrow">Rust &middot; UPnP / DLNA &middot; Virtual HDTV Tuner</p>
-        <h1 id="hero-title">Turn OBS Studio into a virtual HDTV tuner for Smart TVs.</h1>
-        <p class="lead">
-            Zero TV apps to install. No typing IP addresses into a clunky TV browser.
-            Stream your PC desktop or games natively to Samsung, LG, Sony, Roku, and any DLNA Smart TV as Channel 1.1.
-        </p>
-        <div class="hero-actions">
-            <a role="button" href="#quick-start">Quick Start</a>
-            <a role="button" class="outline" href="/docs/">Read the Docs</a>
-            <a role="button" class="secondary outline" href="{{ config.extra.repo_url }}" target="_blank" rel="noopener">GitHub</a>
-        </div>
-    </div>
-    <div class="hero-art">
-        <img src="/logo.png" alt="OBS HomeRun retro rabbit-ears TV logo with OBS Studio emblem on screen" width="272" height="272" />
-    </div>
-</section>
+  <div class="container hero-inner">
+    <img class="hero-logo" src="/logo.png" alt="OBS HomeRun retro rabbit-ears TV logo with OBS Studio emblem" width="116" height="116" />
+    <h1 id="hero-title">Turn OBS Studio into a virtual HDTV tuner for Smart TVs</h1>
+    <p class="subtitle">
+      <strong>Zero TV apps</strong> to install and no typing IP addresses into a clunky TV browser.
+      Stream your PC desktop or games natively to Samsung, LG, Sony, Roku, and any DLNA Smart TV as
+      <strong>Channel 1.1</strong>&mdash;with <strong>~14 MB idle RAM</strong> and <strong>0% GPU overhead</strong>.
+    </p>
 
-<section class="stat-strip" aria-label="Key metrics">
-    <div class="stat-card">
-        <strong>~14 MB RAM</strong>
-        <span>Idle footprint (Rust + MediaMTX)</span>
+    <div class="install-box">
+      <code>docker run -d --net=host --name obs-homerun ghcr.io/bradwestness/obs-homerun:latest</code>
     </div>
-    <div class="stat-card">
-        <strong>0% GPU</strong>
-        <span>Stream-copy video remuxing</span>
-    </div>
-    <div class="stat-card">
-        <strong>Zero TV Apps</strong>
-        <span>Native SSDP / DLNA discovery</span>
-    </div>
-    <div class="stat-card">
-        <strong>amd64 &amp; arm64</strong>
-        <span>Single multi-arch container</span>
-    </div>
-</section>
 
-<section class="section" aria-labelledby="pipeline-title">
-    <div class="section-head">
-        <h2 id="pipeline-title">How It Works</h2>
-        <p>A lightweight local broadcast bridge that speaks native HDTV tuner protocols so your TV locks on in ~1 second.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#quick-start"><span>Quick Start</span>{{ <icon name="arrow-right" /> }}</a>
+      <a class="btn btn-secondary" href="/docs/">Read the Docs</a>
+      <a class="btn btn-secondary" href="{{ config.extra.repo_url }}">View on GitHub</a>
     </div>
-    <div class="pipeline">
-        <div class="pipe-step">
-            <span class="step-num">1 &middot; RTMP :1935</span>
-            <h3>OBS Studio</h3>
-            <p>Stream H.264 video from OBS to <code>rtmp://localhost:1935/live</code> using NVENC, AMF, QuickSync, VideoToolbox, or x264.</p>
-        </div>
-        <div class="pipe-step">
-            <span class="step-num">2 &middot; RTSP :8554</span>
-            <h3>MediaMTX Ingest</h3>
-            <p>Holds the live feed in an internal lightweight socket buffer with zero FFmpeg overhead until a TV tunes in.</p>
-        </div>
-        <div class="pipe-step">
-            <span class="step-num">3 &middot; SSDP :1900</span>
-            <h3>OBS HomeRun</h3>
-            <p>Announces a virtual ATSC tuner over SSDP, injects SPS/PPS headers on keyframes, transcodes audio to AC-3, and pads jitter.</p>
-        </div>
-        <div class="pipe-step">
-            <span class="step-num">4 &middot; HTTP :5004</span>
-            <h3>Smart TV</h3>
-            <p>Open your TV&rsquo;s native Inputs or Media Devices list, pick <strong>OBS HomeRun &rarr; Channel 1.1</strong>, and watch.</p>
-        </div>
-    </div>
+  </div>
 </section>
 
 <section class="section" aria-labelledby="features-title">
-    <div class="section-head">
-        <h2 id="features-title">Built for Reliable Living-Room Streaming</h2>
-        <p>Solves the exact failure modes that break generic DLNA media servers and wireless screen casting.</p>
+  <div class="container">
+    <h2 id="features-title">Built for Reliable Living-Room Streaming</h2>
+    <p class="section-lead">
+      Solves the exact broadcast and decoder failure modes that break generic DLNA media servers and wireless screen casting.
+    </p>
+    <div class="grid">
+      <article class="card">
+        <h3>
+          {{ <icon name="tv" class="card-icon" /> }}
+          <span>Mid-Stream Decoder Lock</span>
+        </h3>
+        <p>
+          Injects H.264 SPS and PPS parameter sets into every keyframe (<code>dump_extra</code>) so hardware TV
+          decoders lock on within ~1 second when you tune in mid-stream.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>
+          {{ <icon name="volume-2" class="card-icon" /> }}
+          <span>ATSC Dolby Digital Audio</span>
+        </h3>
+        <p>
+          Transcodes audio on the fly to broadcast-standard AC-3 (or optional <code>copy</code> passthrough) for
+          universal compatibility across Samsung, LG, Sony, and Roku TVs.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>
+          {{ <icon name="activity" class="card-icon" /> }}
+          <span>Jitter-Free Playback</span>
+        </h3>
+        <p>
+          Maintains a configurable ~3-second clock cushion (<code>muxdelay</code>/<code>muxpreload</code>) and
+          expanded TCP buffers so Wi-Fi micro-stutters never trigger endless loading spinners.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>
+          {{ <icon name="cpu" class="card-icon" /> }}
+          <span>On-Demand FFmpeg &amp; 0% GPU</span>
+        </h3>
+        <p>
+          Video is remuxed via stream-copy (<code>-c:v copy</code>) and FFmpeg only spawns while a TV is actively
+          watching&mdash;leaving idle RAM at ~14 MB and idle CPU/GPU at 0.0%.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>
+          {{ <icon name="gauge" class="card-icon" /> }}
+          <span>Built-in Status Dashboard</span>
+        </h3>
+        <p>
+          Visit <code>http://&lt;host&gt;:5004/</code> for a live HTMX dashboard showing active viewers, MediaMTX
+          RTSP ingest health, and virtual tuner endpoints.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>
+          {{ <icon name="hard-drive" class="card-icon" /> }}
+          <span>DVR &amp; Media Server Ready</span>
+        </h3>
+        <p>
+          Want scheduled recording or time-shifting? Point Plex Live TV, Jellyfin, Kodi, or Channels DVR directly at
+          <code>/discover.json</code> and <code>/auto/v1.1</code>.
+        </p>
+      </article>
     </div>
-    <div class="card-grid">
-        <article class="info-card">
-            <h3>Mid-Stream Decoder Lock</h3>
-            <p>Injects H.264 SPS/PPS parameter sets into every keyframe (<code>dump_extra</code>) so hardware TV decoders lock on immediately when you tune in mid-stream.</p>
-        </article>
-        <article class="info-card">
-            <h3>ATSC Dolby Digital Audio</h3>
-            <p>Converts audio on the fly to broadcast-standard AC-3 (or optional passthrough) for universal Smart TV compatibility.</p>
-        </article>
-        <article class="info-card">
-            <h3>Jitter-Free Playback</h3>
-            <p>Maintains a configurable ~3-second clock cushion (<code>muxdelay</code>/<code>muxpreload</code>) so Wi-Fi micro-stutters don&rsquo;t trigger endless loading wheels.</p>
-        </article>
-        <article class="info-card">
-            <h3>On-Demand FFmpeg</h3>
-            <p>FFmpeg only spawns when a TV actively watches and is terminated immediately when the TV disconnects—leaving idle CPU at 0.0%.</p>
-        </article>
-        <article class="info-card">
-            <h3>Built-in Status Dashboard</h3>
-            <p>Visit <code>http://&lt;host&gt;:5004/</code> for a live HTMX status page showing active viewers, RTSP ingest health, and tuner endpoints.</p>
-        </article>
-        <article class="info-card">
-            <h3>DVR &amp; Media Server Ready</h3>
-            <p>Need recording or time-shifting? Point Plex Live TV, Jellyfin, Kodi, or Channels DVR at <code>/auto/v1.1</code> and <code>/discover.json</code>.</p>
-        </article>
-    </div>
+  </div>
 </section>
 
-<section class="section" id="quick-start" aria-labelledby="quickstart-title">
-    <div class="section-head">
-        <h2 id="quickstart-title">Quick Start</h2>
-        <p>Run with host networking (<code>--net=host</code> / <code>Network=host</code>) so SSDP multicast discovery reaches your LAN.</p>
+<section id="how-it-works" class="section section-alt" aria-labelledby="pipeline-title">
+  <div class="container">
+    <h2 id="pipeline-title">How It Works</h2>
+    <p class="section-lead">
+      A single ~60 MB multi-arch container (<code>linux/amd64</code> &amp; <code>linux/arm64</code>) combining a Rust
+      UPnP/DLNA broadcaster, MediaMTX ingest, and on-demand FFmpeg remuxing.
+    </p>
+    <div class="grid grid-4">
+      <article class="card">
+        <span class="pill-badge">1 &middot; RTMP :1935</span>
+        <h3>OBS Studio</h3>
+        <p>
+          Stream H.264 video from OBS to <code>rtmp://localhost:1935/live</code> using NVENC, AMF, QuickSync,
+          VideoToolbox, or x264.
+        </p>
+      </article>
+
+      <article class="card">
+        <span class="pill-badge">2 &middot; RTSP :8554</span>
+        <h3>MediaMTX Ingest</h3>
+        <p>
+          Holds the live feed in an internal lightweight socket buffer with zero FFmpeg overhead until a TV tunes in.
+        </p>
+      </article>
+
+      <article class="card">
+        <span class="pill-badge pill-badge-amber">3 &middot; SSDP :1900</span>
+        <h3>OBS HomeRun</h3>
+        <p>
+          Announces a virtual ATSC tuner over SSDP, injects SPS/PPS headers on keyframes, transcodes audio to AC-3,
+          and pads jitter.
+        </p>
+      </article>
+
+      <article class="card">
+        <span class="pill-badge">4 &middot; HTTP :5004</span>
+        <h3>Smart TV</h3>
+        <p>
+          Open your TV&rsquo;s native Inputs or Media Devices list, select <strong>OBS HomeRun &rarr; Channel 1.1</strong>,
+          and watch.
+        </p>
+      </article>
     </div>
 
-    <h3>Podman Quadlet (Linux / Bazzite / SteamOS / Fedora)</h3>
-    <p>Save as <code>~/.config/containers/systemd/obs-homerun.container</code>:</p>
-    <pre><code>[Unit]
-Description=OBS HomeRun - Virtual HDTV Tuner
-After=network-online.target
-Wants=network-online.target
+    <div class="compare-table-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th scope="col">Operating State</th>
+            <th scope="col" class="col-highlight">Memory</th>
+            <th scope="col">CPU / GPU</th>
+            <th scope="col">Active Processes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Idle (24/7 standby)</th>
+            <td class="col-highlight">~14 MB</td>
+            <td>0.0% CPU &middot; 0% GPU</td>
+            <td>Rust broadcaster + MediaMTX listening passively; FFmpeg not running</td>
+          </tr>
+          <tr>
+            <th scope="row">OBS streaming, no TV tuned</th>
+            <td class="col-highlight">~16 MB</td>
+            <td>&lt; 0.2% CPU &middot; 0% GPU</td>
+            <td>MediaMTX buffers live feed in memory; FFmpeg still not running</td>
+          </tr>
+          <tr>
+            <th scope="row">TV actively watching</th>
+            <td class="col-highlight">~35 MB</td>
+            <td>&lt; 0.5% CPU &middot; 0% GPU</td>
+            <td>On-demand FFmpeg stream-copies video (<code>-c:v copy</code>) and encodes AC-3 audio</td>
+          </tr>
+          <tr>
+            <th scope="row">TV turns off / switches input</th>
+            <td class="col-highlight">~14 MB</td>
+            <td>0.0% CPU &middot; 0% GPU</td>
+            <td>HTTP stream closes; FFmpeg is immediately terminated (<code>SIGKILL</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
 
-[Container]
-Image=ghcr.io/bradwestness/obs-homerun:latest
-ContainerName=obs-homerun
-Network=host
-Pull=newer
-AutoUpdate=registry
-Environment="FRIENDLY_NAME=OBS HomeRun"
-Environment=CHANNEL_NUMBER=1.1
-Environment=BUFFER_SECONDS=3.0
+<section id="quick-start" class="section" aria-labelledby="quickstart-title">
+  <div class="container">
+    <h2 id="quickstart-title">Quick Start</h2>
+    <p class="section-lead">
+      Run with host networking (<code>--net=host</code> / <code>Network=host</code>) so SSDP multicast discovery
+      (<code>239.255.255.250:1900</code>) reaches Smart TVs on your LAN.
+    </p>
 
-[Install]
-WantedBy=default.target</code></pre>
-    <pre><code>systemctl --user daemon-reload
+    <div class="code-stack">
+      <div>
+        <h3 class="code-block-title">Podman Quadlet (Linux / Bazzite / SteamOS / Fedora)</h3>
+        <p class="code-block-note">Save as <code>~/.config/containers/systemd/obs-homerun.container</code> and start with systemd:</p>
+        <pre class="code-block"><code><span class="tok-kw">[Unit]</span>
+<span class="tok-ty">Description</span>=<span class="tok-str">OBS HomeRun - Virtual HDTV Tuner</span>
+<span class="tok-ty">After</span>=network-online.target
+<span class="tok-ty">Wants</span>=network-online.target
+
+<span class="tok-kw">[Container]</span>
+<span class="tok-ty">Image</span>=<span class="tok-str">ghcr.io/bradwestness/obs-homerun:latest</span>
+<span class="tok-ty">ContainerName</span>=obs-homerun
+<span class="tok-ty">Network</span>=host
+<span class="tok-ty">Pull</span>=newer
+<span class="tok-ty">AutoUpdate</span>=registry
+<span class="tok-ty">Environment</span>=<span class="tok-str">"FRIENDLY_NAME=OBS HomeRun"</span>
+<span class="tok-ty">Environment</span>=CHANNEL_NUMBER=<span class="tok-num">1.1</span>
+<span class="tok-ty">Environment</span>=BUFFER_SECONDS=<span class="tok-num">3.0</span>
+
+<span class="tok-kw">[Install]</span>
+<span class="tok-ty">WantedBy</span>=default.target</code></pre>
+        <pre class="code-block"><code><span class="tok-cm"># Reload systemd, start the service, and keep running across reboots</span>
+systemctl --user daemon-reload
 systemctl --user start obs-homerun.service
 loginctl enable-linger $USER</code></pre>
+      </div>
 
-    <h3>Docker Compose (Linux &amp; NAS)</h3>
-    <pre><code>services:
-  obs-homerun:
-    image: ghcr.io/bradwestness/obs-homerun:latest
-    container_name: obs-homerun
-    network_mode: host
-    restart: unless-stopped
-    environment:
-      - FRIENDLY_NAME=OBS HomeRun
-      - CHANNEL_NUMBER=1.1
-      - BUFFER_SECONDS=3.0</code></pre>
+      <div>
+        <h3 class="code-block-title">Docker Compose (Linux &amp; NAS)</h3>
+        <pre class="code-block"><code><span class="tok-kw">services</span>:
+  <span class="tok-ty">obs-homerun</span>:
+    <span class="tok-kw">image</span>: <span class="tok-str">ghcr.io/bradwestness/obs-homerun:latest</span>
+    <span class="tok-kw">container_name</span>: <span class="tok-str">obs-homerun</span>
+    <span class="tok-kw">network_mode</span>: <span class="tok-str">host</span>
+    <span class="tok-kw">restart</span>: <span class="tok-str">unless-stopped</span>
+    <span class="tok-kw">environment</span>:
+      - <span class="tok-str">FRIENDLY_NAME=OBS HomeRun</span>
+      - <span class="tok-str">CHANNEL_NUMBER=1.1</span>
+      - <span class="tok-str">BUFFER_SECONDS=3.0</span></code></pre>
+      </div>
 
-    <h3>OBS Studio Stream Settings</h3>
-    <p>In OBS Studio &rarr; <strong>Settings</strong> &rarr; <strong>Stream</strong>, pick <strong>Custom&hellip;</strong>, set Server to <code>rtmp://localhost:1935/live</code> (or your NAS IP), Stream Key to <code>stream</code>, and in <strong>Output</strong> use H.264 CBR with <strong>Keyframe Interval: 1 s</strong> and <strong>Max B-frames: 0</strong>.</p>
+      <div class="card callout-card">
+        <h3>OBS Studio Stream &amp; Output Settings</h3>
+        <ul class="card-list">
+          <li><strong>Stream Service:</strong> Custom&hellip; &rarr; Server <code>rtmp://localhost:1935/live</code> (or <code>rtmp://&lt;NAS-IP&gt;:1935/live</code>) &middot; Stream Key <code>stream</code></li>
+          <li><strong>Output Encoder:</strong> H.264 (NVENC, AMF/VA-API, QuickSync, VideoToolbox, or x264) with <code>CBR</code> at 6,000&ndash;12,000 Kbps</li>
+          <li><strong>TV Lock-On Settings:</strong> <strong>Keyframe Interval: 1 s</strong> and <strong>Max B-frames: 0</strong> so Smart TV decoders lock cleanly in ~1 second</li>
+        </ul>
+        <p class="callout-footer">
+          <a class="inline-link" href="/docs/obs-configuration/"><span>See hardware-specific OBS recipes</span>{{ <icon name="arrow-right" /> }}</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="config" class="section section-alt" aria-labelledby="config-title">
+  <div class="container">
+    <h2 id="config-title">Configuration &amp; Environment Variables</h2>
+    <p class="section-lead">
+      Every setting is optional with broadcast-ready defaults. Override any variable in your Quadlet, Docker Compose file, or <code>docker run -e</code> flags.
+    </p>
+    <div class="compare-table-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th scope="col">Variable</th>
+            <th scope="col" class="col-highlight">Default</th>
+            <th scope="col">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>FRIENDLY_NAME</code></th>
+            <td class="col-highlight"><code>OBS HomeRun</code></td>
+            <td>Device name advertised in your Smart TV&rsquo;s Inputs / DLNA Devices list</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>CHANNEL_NUMBER</code></th>
+            <td class="col-highlight"><code>1.1</code></td>
+            <td>Virtual ATSC channel number exposed to Smart TVs and DVR clients</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>BUFFER_SECONDS</code></th>
+            <td class="col-highlight"><code>3.0</code></td>
+            <td>Internal jitter cushion duration in seconds (eliminates Wi-Fi buffering wheels)</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>AUDIO_CODEC</code></th>
+            <td class="col-highlight"><code>ac3</code></td>
+            <td>Audio codec: <code>ac3</code> for ATSC Dolby Digital or <code>copy</code> for passthrough</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>AUDIO_BITRATE</code></th>
+            <td class="col-highlight"><code>384k</code></td>
+            <td>Target bitrate for AC-3 transcoding</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>HTTP_PORT</code></th>
+            <td class="col-highlight"><code>5004</code></td>
+            <td>HTTP port for DLNA endpoints, MPEG-TS broadcast stream, and status dashboard</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>HOST_IP</code></th>
+            <td class="col-highlight"><em>Auto-detected</em></td>
+            <td>Outbound LAN IP announced in SSDP/UPnP XML (auto-detected from default gateway if omitted)</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>RTSP_SOURCE</code></th>
+            <td class="col-highlight"><code>rtsp://127.0.0.1:8554/live/stream</code></td>
+            <td>Internal RTSP feed ingested by embedded MediaMTX</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </section>
 
 <section class="section" aria-labelledby="guides-title">
-    <div class="section-head">
-        <h2 id="guides-title">Documentation</h2>
-        <p>Step-by-step setup guides for every OS, GPU encoder, and home network.</p>
+  <div class="container">
+    <h2 id="guides-title">Documentation Guides</h2>
+    <p class="section-lead">
+      Step-by-step setup guides for every host OS, GPU encoder, firewall, and home router.
+    </p>
+    <div class="grid">
+      <a class="link-card" href="/docs/host-os-setup/">
+        <h3>Container Setup Guide</h3>
+        <p>Podman Quadlets with auto-updates, Docker Compose, Windows 11 WSL2 mirrored networking, macOS, and Synology/TrueNAS/Unraid.</p>
+        <span class="link-card-cta"><span>Read guide</span>{{ <icon name="arrow-right" /> }}</span>
+      </a>
+
+      <a class="link-card" href="/docs/obs-configuration/">
+        <h3>OBS Studio Configuration</h3>
+        <p>Tuned recipes for NVENC, AMD AMF/VA-API, Intel QuickSync, Apple VideoToolbox, x264, ultrawide aspect ratios, and 5.1 audio.</p>
+        <span class="link-card-cta"><span>Read guide</span>{{ <icon name="arrow-right" /> }}</span>
+      </a>
+
+      <a class="link-card" href="/docs/network-and-troubleshooting/">
+        <h3>Network &amp; Troubleshooting</h3>
+        <p>Firewall rules (firewalld, ufw, Windows, macOS), router IGMP/multicast settings, and fixes for common discovery issues.</p>
+        <span class="link-card-cta"><span>Read guide</span>{{ <icon name="arrow-right" /> }}</span>
+      </a>
     </div>
-    <div class="card-grid">
-        <a class="info-card guide-card" href="/docs/host-os-setup/">
-            <h3>Container Setup Guide</h3>
-            <p>Podman Quadlets with auto-updates, Docker Compose, Windows 11 WSL2 mirrored networking, macOS, and Synology/TrueNAS/Unraid.</p>
-            <span class="guide-link"><span>Read guide</span> {{ <icon name="arrow-right" /> }}</span>
-        </a>
-        <a class="info-card guide-card" href="/docs/obs-configuration/">
-            <h3>OBS Studio Configuration</h3>
-            <p>Tuned recipes for NVENC, AMD AMF/VA-API, Intel QuickSync, Apple VideoToolbox, x264, ultrawide aspect ratios, and 5.1 audio.</p>
-            <span class="guide-link"><span>Read guide</span> {{ <icon name="arrow-right" /> }}</span>
-        </a>
-        <a class="info-card guide-card" href="/docs/network-and-troubleshooting/">
-            <h3>Network &amp; Troubleshooting</h3>
-            <p>Firewall rules (firewalld, ufw, Windows, macOS), router IGMP/multicast settings, and fixes for common discovery issues.</p>
-            <span class="guide-link"><span>Read guide</span> {{ <icon name="arrow-right" /> }}</span>
-        </a>
-    </div>
+  </div>
 </section>
 {% endblock %}

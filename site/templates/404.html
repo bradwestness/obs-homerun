@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 
-{% block main_class %} narrow{% endblock %}
-
 {% block content %}
-<section style="text-align: center; padding-block: 4rem;">
+<section class="not-found">
+  <div class="container container-narrow">
     <h1>404 &mdash; Signal Lost</h1>
-    <p class="lead">The page you were looking for could not be tuned in.</p>
-    <p>
-        <a role="button" href="/">Back to Home</a>
-        <a role="button" class="outline" href="/docs/">Browse Docs</a>
-    </p>
+    <p>The page you were looking for could not be tuned in.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/">Back to Home</a>
+      <a class="btn btn-secondary" href="/docs/">Browse Docs</a>
+    </div>
+  </div>
 </section>
 {% endblock %}

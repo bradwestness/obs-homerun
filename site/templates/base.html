@@ -1,179 +1,185 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    {%- set page_title = config.title ~ " — Virtual HDTV Tuner for OBS Studio" -%}
-    {%- set page_desc = config.description -%}
-    {%- set page_url = current_url | default(value=config.base_url ~ "/") -%}
-    {%- set og_type = "website" -%}
-    {%- set og_image = config.base_url ~ "/og-image.png" -%}
-    {%- set og_image_alt = "OBS HomeRun — Virtual HDTV tuner for OBS Studio streaming natively to Smart TVs over UPnP/DLNA." -%}
-    {%- if page is defined and page.title -%}
-        {%- set page_title = page.title ~ " | " ~ config.title -%}
-        {%- if page.description -%}{%- set page_desc = page.description -%}{%- endif -%}
-        {%- set page_url = page.permalink -%}
-        {%- set og_type = "article" -%}
-    {%- elif section is defined and section.title and section.path != "/" -%}
-        {%- set page_title = section.title ~ " | " ~ config.title -%}
-        {%- if section.description -%}{%- set page_desc = section.description -%}{%- endif -%}
-        {%- set page_url = section.permalink -%}
-    {%- endif -%}
-    <title>{{ page_title }}</title>
-    <meta name="description" content="{{ page_desc }}" />
-    <meta name="author" content="Brad Westness" />
-    <link rel="canonical" href="{{ page_url }}" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  {%- set page_title = config.title ~ " — Virtual HDTV Tuner for OBS Studio" -%}
+  {%- set page_desc = config.description -%}
+  {%- set page_url = current_url | default(value=config.base_url ~ "/") -%}
+  {%- set og_type = "website" -%}
+  {%- set og_image = config.base_url ~ "/og-image.png" -%}
+  {%- set og_image_alt = "OBS HomeRun — Virtual HDTV tuner for OBS Studio streaming natively to Smart TVs over UPnP/DLNA." -%}
+  {%- if page is defined and page.title -%}
+    {%- set page_title = page.title ~ " | " ~ config.title -%}
+    {%- if page.description -%}{%- set page_desc = page.description -%}{%- endif -%}
+    {%- set page_url = page.permalink -%}
+    {%- set og_type = "article" -%}
+  {%- elif section is defined and section.title and section.path != "/" -%}
+    {%- set page_title = section.title ~ " | " ~ config.title -%}
+    {%- if section.description -%}{%- set page_desc = section.description -%}{%- endif -%}
+    {%- set page_url = section.permalink -%}
+  {%- endif -%}
+  <title>{{ page_title }}</title>
+  <meta name="description" content="{{ page_desc }}" />
+  <meta name="author" content="Brad Westness" />
+  <link rel="canonical" href="{{ page_url }}" />
+  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 
-    <meta property="og:title" content="{{ page_title }}" />
-    <meta property="og:description" content="{{ page_desc }}" />
-    <meta property="og:url" content="{{ page_url }}" />
-    <meta property="og:site_name" content="{{ config.title }}" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:type" content="{{ og_type }}" />
-    <meta property="og:image" content="{{ og_image }}" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="{{ og_image_alt }}" />
+  <meta property="og:type" content="{{ og_type }}" />
+  <meta property="og:site_name" content="{{ config.title }}" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="{{ page_title }}" />
+  <meta property="og:description" content="{{ page_desc }}" />
+  <meta property="og:url" content="{{ page_url }}" />
+  <meta property="og:image" content="{{ og_image }}" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="{{ og_image_alt }}" />
 
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="{{ page_title }}" />
-    <meta name="twitter:description" content="{{ page_desc }}" />
-    <meta name="twitter:image" content="{{ og_image }}" />
-    <meta name="twitter:image:alt" content="{{ og_image_alt }}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ page_title }}" />
+  <meta name="twitter:description" content="{{ page_desc }}" />
+  <meta name="twitter:image" content="{{ og_image }}" />
+  <meta name="twitter:image:alt" content="{{ og_image_alt }}" />
 
-    <link rel="icon" type="image/png" href="/logo.png" />
-    <link rel="apple-touch-icon" href="/logo.png" />
-    <meta name="theme-color" content="#f7f3e6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#12284b" media="(prefers-color-scheme: dark)" />
-    {% if page is defined and page.title %}
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "TechArticle",
-      "headline": {{ page.title | json_encode | safe }},
-      "description": {{ page_desc | json_encode | safe }},
-      "url": {{ page_url | json_encode | safe }},
-      "image": {{ og_image | json_encode | safe }},
-      "author": {
-        "@type": "Person",
-        "name": "Brad Westness",
-        "url": "https://brad.westness.cc/about/"
-      },
-      "about": {
-        "@type": "SoftwareApplication",
-        "name": "OBS HomeRun",
-        "url": "{{ config.base_url }}/"
-      }
-    }
-    </script>
-    {% else %}
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  {% if page is defined and page.title %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": {{ page.title | json_encode | safe }},
+    "description": {{ page_desc | json_encode | safe }},
+    "url": {{ page_url | json_encode | safe }},
+    "image": {{ og_image | json_encode | safe }},
+    "author": {
+      "@type": "Person",
+      "name": "Brad Westness",
+      "url": "https://brad.westness.cc/about/"
+    },
+    "about": {
       "@type": "SoftwareApplication",
       "name": "OBS HomeRun",
-      "url": "{{ config.base_url }}/",
-      "image": {{ og_image | json_encode | safe }},
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "Linux, macOS, Windows",
-      "license": "https://opensource.org/licenses/MIT",
-      "codeRepository": "{{ config.extra.repo_url }}",
-      "description": {{ config.description | json_encode | safe }},
-      "author": {
-        "@type": "Person",
-        "name": "Brad Westness",
-        "url": "https://brad.westness.cc/about/"
-      },
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      }
+      "url": "{{ config.base_url }}/"
     }
-    </script>
-    {% endif %}
-
-    <script>
+  }
+  </script>
+  {% else %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "OBS HomeRun",
+    "url": "{{ config.base_url }}/",
+    "image": {{ og_image | json_encode | safe }},
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Linux, macOS, Windows",
+    "license": "https://opensource.org/licenses/MIT",
+    "codeRepository": "{{ config.extra.repo_url }}",
+    "description": {{ config.description | json_encode | safe }},
+    "author": {
+      "@type": "Person",
+      "name": "Brad Westness",
+      "url": "https://brad.westness.cc/about/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  {% endif %}
+  <script>
     (function () {
-        try {
-            var saved = localStorage.getItem("obs-homerun-theme");
-            if (saved === "light" || saved === "dark") {
-                document.documentElement.setAttribute("data-theme", saved);
-            }
-        } catch (e) {}
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
     })();
-    </script>
-
-    <link rel="stylesheet" href="/pico.min.css" />
-    <link rel="stylesheet" href="/style.css" />
+  </script>
 </head>
-
 <body>
-    {%- set nav_path = current_path | default(value="") -%}
-    <header class="site-header">
-        <nav class="container" aria-label="Primary">
-            <ul>
-                <li>
-                    <a class="brand" href="/">
-                        <img src="/logo.png" alt="" width="34" height="34" />
-                        <span>OBS HomeRun</span>
-                    </a>
-                </li>
-            </ul>
-            <ul>
-                <li><a href="/#quick-start">Quick Start</a></li>
-                <li><a href="/docs/"{% if nav_path is starting_with(pat="/docs/") %} aria-current="page"{% endif %}>Docs</a></li>
-                <li><a href="{{ config.extra.repo_url }}" target="_blank" rel="noopener">GitHub</a></li>
-                <li>
-                    <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme" title="Switch color theme">
-                        {{ <icon name="sun" class="icon-sun" /> }}
-                        {{ <icon name="moon" class="icon-moon" /> }}
-                    </button>
-                </li>
-            </ul>
-        </nav>
-    </header>
+  {%- set nav_path = current_path | default(value="") -%}
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/">
+        <img src="/logo.png" alt="OBS HomeRun" width="28" height="28" />
+        <span>OBS HomeRun</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/#how-it-works">How It Works</a>
+        <a href="/#quick-start">Quick Start</a>
+        <a href="/#config">Config</a>
+        <a href="/docs/"{% if nav_path is starting_with(pat="/docs/") %} aria-current="page"{% endif %}>Docs</a>
+        <a href="{{ config.extra.repo_url }}">GitHub</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme">
+          {{ <icon name="sun" class="icon-sun" /> }}
+          {{ <icon name="moon" class="icon-moon" /> }}
+        </button>
+      </nav>
+    </div>
+  </header>
 
-    <main class="container{% block main_class %}{% endblock %}">
-        {% block content %}{% endblock %}
-    </main>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
 
-    <footer class="site-footer">
-        <div class="container">
-            <p>OBS HomeRun &middot; MIT Licensed &middot; Built in Rust by <a href="{{ config.extra.author_url }}">Brad Westness</a></p>
-            <ul class="footer-links">
-                <li><a href="/docs/">Docs</a></li>
-                <li><a href="{{ config.extra.repo_url }}" target="_blank" rel="noopener">GitHub</a></li>
-                <li><a href="{{ config.extra.blog_post_url }}">Launch Post</a></li>
-            </ul>
-        </div>
-    </footer>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>MIT Licensed &middot; Built in Rust &middot; by <a href="{{ config.extra.author_url }}">Brad Westness</a></span>
+      <span>
+        <a href="/docs/">Docs</a> &middot;
+        <a href="{{ config.extra.blog_post_url }}">Launch Post</a> &middot;
+        <a href="https://github.com/bradwestness/obs-homerun/pkgs/container/obs-homerun">GHCR</a> &middot;
+        <a href="{{ config.extra.repo_url }}">GitHub</a>
+      </span>
+    </div>
+  </footer>
 
-    <script>
+  <script>
     (function () {
-        var btn = document.getElementById("theme-toggle");
-        if (!btn) return;
-        var mq = window.matchMedia("(prefers-color-scheme: dark)");
-        var root = document.documentElement;
+      var THEME_KEY = "theme";
+      var root = document.documentElement;
+      var btn = document.getElementById("theme-toggle");
+      var mq = window.matchMedia("(prefers-color-scheme: light)");
+      var getSystem = function () { return mq.matches ? "light" : "dark"; };
+      var getEffective = function () { return root.getAttribute("data-theme") || getSystem(); };
+      var save = function (v) {
+        try {
+          if (v) localStorage.setItem(THEME_KEY, v);
+          else localStorage.removeItem(THEME_KEY);
+        } catch (e) {}
+      };
+      if (btn) {
         btn.addEventListener("click", function () {
-            var current = root.getAttribute("data-theme") || (mq.matches ? "dark" : "light");
-            var next = current === "dark" ? "light" : "dark";
-            var sys = mq.matches ? "dark" : "light";
-            try {
-                if (next === sys) {
-                    root.removeAttribute("data-theme");
-                    localStorage.removeItem("obs-homerun-theme");
-                } else {
-                    root.setAttribute("data-theme", next);
-                    localStorage.setItem("obs-homerun-theme", next);
-                }
-            } catch (e) {}
+          var target = getEffective() === "dark" ? "light" : "dark";
+          if (target === getSystem()) {
+            root.removeAttribute("data-theme");
+            save(null);
+          } else {
+            root.setAttribute("data-theme", target);
+            save(target);
+          }
         });
+      }
+      if (mq.addEventListener) {
+        mq.addEventListener("change", function () {
+          if (!root.getAttribute("data-theme")) return;
+          if (root.getAttribute("data-theme") === getSystem()) {
+            root.removeAttribute("data-theme");
+            save(null);
+          }
+        });
+      }
     })();
-    </script>
+  </script>
 </body>
-
 </html>

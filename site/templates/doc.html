@@ -1,13 +1,19 @@
 {% extends "base.html" %}
 
-{% block main_class %} narrow{% endblock %}
-
 {% block content %}
-<nav class="doc-breadcrumb" aria-label="Breadcrumb">
-    <a href="/">Home</a> {{ <icon name="chevron-right" class="breadcrumb-sep" /> }} <a href="/docs/">Docs</a> {{ <icon name="chevron-right" class="breadcrumb-sep" /> }} <span>{{ page.title }}</span>
-</nav>
+<section class="section">
+  <div class="container container-narrow">
+    <nav class="doc-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      {{ <icon name="chevron-right" class="breadcrumb-sep" /> }}
+      <a href="/docs/">Docs</a>
+      {{ <icon name="chevron-right" class="breadcrumb-sep" /> }}
+      <span>{{ page.title }}</span>
+    </nav>
 
-<article class="doc-content">
-    {{ page.content | safe }}
-</article>
+    <article class="doc-content">
+      {{ page.content | safe }}
+    </article>
+  </div>
+</section>
 {% endblock %}
