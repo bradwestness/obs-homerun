@@ -8,6 +8,13 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
@@ -16,9 +23,13 @@ jobs:
   test:
     name: Unit & Protocol Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+
+      - name: File-size gate
+        run: ./scripts/check-file-sizes.sh
 
       - name: Set up Rust toolchain
         uses: actions-rust-lang/setup-rust-toolchain@v1
@@ -35,6 +46,11 @@ jobs:
 
       - name: Clippy check
         run: cargo clippy --all-targets --all-features -- -D warnings
+
+      - name: Rustdoc check
+        env:
+          RUSTDOCFLAGS: "-D warnings"
+        run: cargo doc --no-deps
 
       - name: Run Rust test suite
         run: cargo test --verbose
