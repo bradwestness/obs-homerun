@@ -4,53 +4,53 @@ This document provides essential instructions and guidelines for AI coding agent
 
 ---
 
-## 1. Release Versioning and Tagging Rules
+## 1. Branch, Pull Request, and Release Tagging Workflow
 
-> [!IMPORTANT]
-> **Always bump `version` in `Cargo.toml` and create a matching Git tag when modifying application code.**
+All changes MUST land on `main` via short-lived, semantically named Pull Requests—never commit or push directly to `main`:
 
-Whenever changes are made to application code (`src/`, `Cargo.toml`, `Containerfile`, or runtime configs):
-
-1. **Bump Version**: Update `version` in `Cargo.toml` following Semantic Versioning (`MAJOR.MINOR.PATCH`).
-2. **Update Lockfile**: Run tests or `cargo check` to synchronize `Cargo.lock`.
-3. **Commit Changes**: Use Conventional Commits (e.g., `fix(stream): ...`, `feat(engine): ...`).
-4. **Create Annotated Tag**: Create a git tag matching the version format `vX.Y.Z`:
+1. **Create a branch off up-to-date `main`:** Use conventional prefixes (`feat/<slug>`, `fix/<slug>`, `refactor/<slug>`, `perf/<slug>`, `chore/<slug>`, or `docs/<slug>`).
+2. **Bump `version` in `Cargo.toml` when modifying application code** (`src/`, `Cargo.toml`, `Containerfile`, or runtime configs), update `Cargo.lock`, and document notable changes in `CHANGELOG.md`.
+3. **Run all local verification gates** (`./scripts/check-file-sizes.sh`, `cargo fmt --check`, `cargo clippy --all-targets --all-features -- -D warnings`, `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps`, `cargo test`), plus `.agents/skills/review-loop/` for non-trivial code changes.
+4. **Open a Pull Request against `main`** (`gh pr create`), wait for all required CI checks (`Unit & Protocol Tests` and `Container & Stream Pipeline Validation`) to pass, then **squash-merge** (`gh pr merge --squash`). GitHub automatically deletes the merged remote branch.
+5. **Clean up and tag releases on `main`:** Switch back to `main`, run `git pull --ff-only && git fetch --prune`, delete the merged local branch (`git branch -D <branch>`), and—when shipping an application release—create and push the matching annotated Git tag (`vX.Y.Z`):
    ```bash
    git tag -a vX.Y.Z -m "Release vX.Y.Z: Summary of changes"
-   ```
-5. **Push Branch and Tags**:
-   ```bash
-   git push origin main --tags
+   git push origin vX.Y.Z
    ```
 
 ### Why Tagging is Required
 Our GitHub Actions workflow ([`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml)) publishes multi-arch container images to GitHub Container Registry (GHCR) and creates GitHub Releases:
 * **Tagged pushes (`v*.*.*`)**: Inspects GHCR and GitHub Releases. If that version does not already exist, it builds and publishes multi-arch container releases (`:vX.Y.Z`, `:X.Y.Z`, `:X.Y`, `:latest`) and creates an official GitHub Release with release notes.
-* **Idempotency & Branch pushes (`main`)**: If the container image or release for that version already exists, publishing is skipped to avoid redundant builds and overwriting releases. Branch pushes run tests and container stream validation without publishing unversioned images.
-Without a Git tag, users and deployments pinning release versions will never receive updates.
+* **Idempotency & Branch/PR runs**: PRs and untagged `main` pushes run unit/protocol tests and container stream validation without publishing unversioned images or overwriting existing releases.
+Without a Git tag on `main`, users and deployments pinning release versions will never receive updates.
 
 ---
 
 ## 2. Testing and Validation Runbook
 
-Before committing any changes to `src/` or `tests/`, always run the test suite and linter.
+Before committing or pushing any changes, run the full verification pipeline:
 
-### In Container (Standard Environment)
+```bash
+./scripts/check-file-sizes.sh
+cargo fmt --check
+cargo clippy --all-targets --all-features -- -D warnings
+RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+cargo test
+```
+
+*(Strict `pedantic`, `nursery`, and `cognitive_complexity` Clippy lints with thresholds in `clippy.toml`, `unsafe_code = "forbid"`, and the 500-line per-file ceiling in `scripts/check-file-sizes.sh` are all enforced in CI.)*
+
+### In Container (Optional Fallback)
 If local Rust toolchains are not in host `PATH`, use the container runtime:
 
 * **Code Formatting**:
   ```bash
-  # Check formatting
   podman run --rm -v "$(pwd)":/src:Z -w /src rust:alpine sh -c "rustup component add rustfmt 2>/dev/null; cargo fmt --check"
-
-  # Autoformat files
-  podman run --rm -v "$(pwd)":/src:Z -w /src rust:alpine sh -c "rustup component add rustfmt 2>/dev/null; cargo fmt"
   ```
 * **Pedantic Clippy Linter Check**:
   ```bash
   podman run --rm -v "$(pwd)":/src:Z -w /src rust:alpine sh -c "rustup component add clippy 2>/dev/null; cargo clippy --all-targets --all-features -- -D warnings"
   ```
-  *(Note: Strict `pedantic` and `nursery` lints plus `forbid(unsafe_code)` are configured in `Cargo.toml` under `[lints]`, so `-D warnings` automatically enforces them).*
 * **Unit & Protocol Tests**:
   ```bash
   podman run --rm -v "$(pwd)":/src:Z -w /src rust:alpine cargo test

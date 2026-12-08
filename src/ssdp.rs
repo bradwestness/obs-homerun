@@ -5,6 +5,7 @@ use std::sync::Arc;
 use tokio::net::UdpSocket;
 use tracing::{error, info, warn};
 
+#[allow(clippy::too_many_lines)]
 pub async fn run_ssdp(config: Arc<Config>) {
     let mcast_group = Ipv4Addr::new(239, 255, 255, 250);
     let mcast_port = 1900;
