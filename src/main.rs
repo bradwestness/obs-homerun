@@ -261,7 +261,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             get(handlers::handle_content_directory).post(handlers::handle_content_directory),
         )
         .route(
-            "/auto/*path",
+            "/auto/{*path}",
             get(stream::handle_stream).head(stream::handle_stream),
         )
         .route(
