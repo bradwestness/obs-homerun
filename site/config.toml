@@ -20,4 +20,4 @@ add_color_scheme = false
 repo_url = "https://github.com/bradwestness/obs-homerun"
 image_ref = "ghcr.io/bradwestness/obs-homerun:latest"
 blog_post_url = "https://brad.westness.cc/2026/10/07/introducing-obs-homerun/"
-author_url = "https://brad.westness.cc"
+author_url = "https://westness.cc"
