@@ -1,106 +1,32 @@
+pub use crate::metrics::{MediaMtxState, RuntimeMetrics, ViewerGuard};
+use crate::probe::{IngestProbeReport, ProbeCache};
 use md5::{Digest, Md5};
 use std::net::UdpSocket;
-use std::sync::{
-    atomic::{AtomicU64, AtomicU8, AtomicUsize, Ordering},
-    Arc,
-};
-use std::time::{Duration, Instant};
+use std::sync::Arc;
+use std::time::Duration;
+use tokio::sync::{watch, OwnedSemaphorePermit, Semaphore};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[repr(u8)]
-pub enum MediaMtxState {
-    External = 0,
-    EmbeddedRunning = 1,
-    EmbeddedRestarting = 2,
-}
+const DEFAULT_RECONNECT_GRACE_SEC: f64 = 10.0;
+const DEFAULT_READ_STALL_SEC: f64 = 8.0;
+const DEFAULT_WRITE_STALL_SEC: f64 = 15.0;
+const DEFAULT_INITIAL_READ_SEC: f64 = 8.0;
+const DEFAULT_MAX_VIEWERS: usize = 8;
 
-impl MediaMtxState {
-    const fn from_u8(val: u8) -> Self {
-        match val {
-            1 => Self::EmbeddedRunning,
-            2 => Self::EmbeddedRestarting,
-            _ => Self::External,
+/// Escape XML special characters (`&`, `<`, `>`, `"`, `'`) for safe XML interpolation.
+#[must_use]
+pub fn escape_xml(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    for ch in input.chars() {
+        match ch {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&apos;"),
+            _ => out.push(ch),
         }
     }
-
-    #[must_use]
-    pub const fn label(self) -> &'static str {
-        match self {
-            Self::External => "External",
-            Self::EmbeddedRunning => "Embedded · Running",
-            Self::EmbeddedRestarting => "Embedded · Restarting",
-        }
-    }
-}
-
-#[derive(Debug)]
-pub struct RuntimeMetrics {
-    started_at: Instant,
-    active_viewers: AtomicUsize,
-    total_connections: AtomicU64,
-    mediamtx_state: AtomicU8,
-}
-
-impl Default for RuntimeMetrics {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl RuntimeMetrics {
-    #[must_use]
-    pub fn new() -> Self {
-        Self {
-            started_at: Instant::now(),
-            active_viewers: AtomicUsize::new(0),
-            total_connections: AtomicU64::new(0),
-            mediamtx_state: AtomicU8::new(MediaMtxState::External as u8),
-        }
-    }
-
-    #[must_use]
-    pub fn uptime(&self) -> Duration {
-        self.started_at.elapsed()
-    }
-
-    #[must_use]
-    pub fn active_viewers(&self) -> usize {
-        self.active_viewers.load(Ordering::Relaxed)
-    }
-
-    #[must_use]
-    pub fn total_connections(&self) -> u64 {
-        self.total_connections.load(Ordering::Relaxed)
-    }
-
-    #[must_use]
-    pub fn mediamtx_state(&self) -> MediaMtxState {
-        MediaMtxState::from_u8(self.mediamtx_state.load(Ordering::Relaxed))
-    }
-
-    pub fn set_mediamtx_state(&self, state: MediaMtxState) {
-        self.mediamtx_state.store(state as u8, Ordering::Relaxed);
-    }
-
-    #[must_use]
-    pub fn track_viewer(self: &Arc<Self>) -> ViewerGuard {
-        self.active_viewers.fetch_add(1, Ordering::Relaxed);
-        self.total_connections.fetch_add(1, Ordering::Relaxed);
-        ViewerGuard {
-            metrics: Arc::clone(self),
-        }
-    }
-}
-
-#[derive(Debug)]
-pub struct ViewerGuard {
-    metrics: Arc<RuntimeMetrics>,
-}
-
-impl Drop for ViewerGuard {
-    fn drop(&mut self) {
-        self.metrics.active_viewers.fetch_sub(1, Ordering::Relaxed);
-    }
+    out
 }
 
 #[derive(Clone, Debug)]
@@ -110,12 +36,21 @@ pub struct Config {
     pub host_ip: String,
     pub http_port: u16,
     pub rtsp_source: String,
+    pub ffmpeg_bin: String,
     pub buffer_sec: f64,
     pub half_buffer: String,
     pub audio_codec: String,
     pub audio_bitrate: String,
     pub device_uuid: String,
+    pub max_viewers: usize,
+    pub reconnect_grace: Duration,
+    pub read_stall_timeout: Duration,
+    pub write_stall_timeout: Duration,
+    pub initial_read_timeout: Duration,
     pub metrics: Arc<RuntimeMetrics>,
+    viewer_semaphore: Arc<Semaphore>,
+    probe_cache: Arc<ProbeCache>,
+    shutdown_tx: watch::Sender<bool>,
 }
 
 #[must_use]
@@ -154,6 +89,15 @@ pub fn generate_uuid(name: &str) -> String {
     )
 }
 
+fn parse_env_duration(name: &str, default_secs: f64, min_secs: f64) -> Duration {
+    let secs = std::env::var(name)
+        .ok()
+        .and_then(|v| v.parse::<f64>().ok())
+        .filter(|v| v.is_finite() && *v >= min_secs)
+        .unwrap_or(default_secs);
+    Duration::from_secs_f64(secs)
+}
+
 impl Config {
     #[must_use]
     pub fn from_env() -> Self {
@@ -167,15 +111,18 @@ impl Config {
         let host_ip = get_default_host_ip();
         let rtsp_source = std::env::var("RTSP_SOURCE")
             .unwrap_or_else(|_| "rtsp://127.0.0.1:8554/live/stream".to_string());
+        let ffmpeg_bin = std::env::var("FFMPEG_BIN")
+            .ok()
+            .map(|v| v.trim().to_string())
+            .filter(|v| !v.is_empty())
+            .unwrap_or_else(|| "ffmpeg".to_string());
 
         let buffer_sec = std::env::var("BUFFER_SECONDS")
             .ok()
             .and_then(|b| b.parse::<f64>().ok())
+            .filter(|b| b.is_finite() && *b > 0.0)
             .unwrap_or(3.0);
-        let mut half = buffer_sec / 2.0;
-        if half < 0.5 {
-            half = 0.5;
-        }
+        let half = (buffer_sec / 2.0).max(0.5);
         let half_buffer = format!("{half:.1}");
 
         let audio_codec = std::env::var("AUDIO_CODEC").unwrap_or_else(|_| "ac3".to_string());
@@ -184,19 +131,69 @@ impl Config {
         let device_uuid =
             std::env::var("DEVICE_UUID").unwrap_or_else(|_| generate_uuid(&friendly_name));
 
+        let max_viewers = std::env::var("MAX_VIEWERS")
+            .ok()
+            .and_then(|v| v.parse::<usize>().ok())
+            .filter(|&v| v >= 1)
+            .unwrap_or(DEFAULT_MAX_VIEWERS);
+
+        let reconnect_grace =
+            parse_env_duration("RECONNECT_GRACE_SECONDS", DEFAULT_RECONNECT_GRACE_SEC, 0.0);
+        let read_stall_timeout =
+            parse_env_duration("STREAM_READ_TIMEOUT_SECONDS", DEFAULT_READ_STALL_SEC, 0.5);
+        let write_stall_timeout =
+            parse_env_duration("STREAM_WRITE_TIMEOUT_SECONDS", DEFAULT_WRITE_STALL_SEC, 0.5);
+        let initial_read_timeout = Duration::from_secs_f64(DEFAULT_INITIAL_READ_SEC);
+        let (shutdown_tx, _) = watch::channel(false);
+
         Self {
             friendly_name,
             channel_number,
             host_ip,
             http_port,
             rtsp_source,
+            ffmpeg_bin,
             buffer_sec,
             half_buffer,
             audio_codec,
             audio_bitrate,
             device_uuid,
+            max_viewers,
+            reconnect_grace,
+            read_stall_timeout,
+            write_stall_timeout,
+            initial_read_timeout,
             metrics: Arc::new(RuntimeMetrics::new()),
+            viewer_semaphore: Arc::new(Semaphore::new(max_viewers)),
+            probe_cache: Arc::new(ProbeCache::default()),
+            shutdown_tx,
         }
+    }
+
+    /// Attempt to reserve a concurrent viewer slot without blocking.
+    #[must_use]
+    pub fn try_acquire_viewer_slot(&self) -> Option<OwnedSemaphorePermit> {
+        Arc::clone(&self.viewer_semaphore).try_acquire_owned().ok()
+    }
+
+    /// Update the maximum concurrent viewer limit and reset the concurrency semaphore.
+    pub fn set_max_viewers(&mut self, max_viewers: usize) {
+        self.max_viewers = max_viewers.max(1);
+        self.viewer_semaphore = Arc::new(Semaphore::new(self.max_viewers));
+    }
+
+    /// Probe the configured RTSP ingest using the short-TTL singleflight cache.
+    pub async fn probe_ingest(&self) -> IngestProbeReport {
+        self.probe_cache.probe(&self.rtsp_source).await
+    }
+
+    #[must_use]
+    pub fn subscribe_shutdown(&self) -> watch::Receiver<bool> {
+        self.shutdown_tx.subscribe()
+    }
+
+    pub fn trigger_shutdown(&self) {
+        let _ = self.shutdown_tx.send(true);
     }
 
     #[must_use]
@@ -248,9 +245,9 @@ impl Config {
     </serviceList>
   </device>
 </root>"#,
-            name = self.friendly_name,
-            uuid = self.device_uuid,
-            host = self.host_ip,
+            name = escape_xml(&self.friendly_name),
+            uuid = escape_xml(&self.device_uuid),
+            host = escape_xml(&self.host_ip),
             port = self.http_port
         )
     }
@@ -283,25 +280,31 @@ impl Config {
         .to_string()
     }
 
-    #[must_use]
-    pub fn didl_item(&self) -> String {
+    fn raw_didl_item_xml(&self) -> String {
         format!(
-            "&lt;DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\" xmlns:dlna=\"urn:schemas-dlna-org:metadata-1-0/\"&gt;&lt;item id=\"v1\" parentID=\"0\" restricted=\"1\"&gt;&lt;dc:title&gt;{name}&lt;/dc:title&gt;&lt;upnp:class&gt;object.item.videoItem.videoBroadcast&lt;/upnp:class&gt;&lt;upnp:channelNr&gt;{ch}&lt;/upnp:channelNr&gt;&lt;upnp:channelName&gt;{name}&lt;/upnp:channelName&gt;&lt;res protocolInfo=\"http-get:*:video/mpeg:DLNA.ORG_PN=AVC_TS_HD_60_AC3_ISO;DLNA.ORG_OP=00;DLNA.ORG_FLAGS=01700000000000000000000000000000\"&gt;http://{host}:{port}/auto/v{ch}&lt;/res&gt;&lt;res protocolInfo=\"http-get:*:video/mp2t:*\"&gt;http://{host}:{port}/auto/v{ch}&lt;/res&gt;&lt;res protocolInfo=\"http-get:*:video/vnd.dlna.mpeg-tts:DLNA.ORG_PN=AVC_TS_NA_ISO;DLNA.ORG_OP=00;DLNA.ORG_FLAGS=01700000000000000000000000000000\"&gt;http://{host}:{port}/auto/v{ch}&lt;/res&gt;&lt;/item&gt;&lt;/DIDL-Lite&gt;",
-            name = self.friendly_name,
-            ch = self.channel_number,
-            host = self.host_ip,
+            "<item id=\"v1\" parentID=\"0\" restricted=\"1\"><dc:title>{name}</dc:title><upnp:class>object.item.videoItem.videoBroadcast</upnp:class><upnp:channelNr>{ch}</upnp:channelNr><upnp:channelName>{name}</upnp:channelName><res protocolInfo=\"http-get:*:video/mpeg:DLNA.ORG_PN=AVC_TS_HD_60_AC3_ISO;DLNA.ORG_OP=00;DLNA.ORG_FLAGS=01700000000000000000000000000000\">http://{host}:{port}/auto/v{ch}</res><res protocolInfo=\"http-get:*:video/mp2t:*\">http://{host}:{port}/auto/v{ch}</res><res protocolInfo=\"http-get:*:video/vnd.dlna.mpeg-tts:DLNA.ORG_PN=AVC_TS_NA_ISO;DLNA.ORG_OP=00;DLNA.ORG_FLAGS=01700000000000000000000000000000\">http://{host}:{port}/auto/v{ch}</res></item>",
+            name = escape_xml(&self.friendly_name),
+            ch = escape_xml(&self.channel_number),
+            host = escape_xml(&self.host_ip),
             port = self.http_port
         )
     }
 
     #[must_use]
+    pub fn didl_item(&self) -> String {
+        let raw = format!(
+            "<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\" xmlns:dlna=\"urn:schemas-dlna-org:metadata-1-0/\">{item}</DIDL-Lite>",
+            item = self.raw_didl_item_xml()
+        );
+        escape_xml(&raw)
+    }
+
+    #[must_use]
     pub fn didl_containers(&self) -> String {
-        format!(
-            "&lt;DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\" xmlns:dlna=\"urn:schemas-dlna-org:metadata-1-0/\"&gt;&lt;container id=\"Channels\" parentID=\"0\" restricted=\"1\"&gt;&lt;dc:title&gt;Channels&lt;/dc:title&gt;&lt;upnp:class&gt;object.container&lt;/upnp:class&gt;&lt;dlna:containerType&gt;Tuner_1_0&lt;/dlna:containerType&gt;&lt;/container&gt;&lt;item id=\"v1\" parentID=\"0\" restricted=\"1\"&gt;&lt;dc:title&gt;{name}&lt;/dc:title&gt;&lt;upnp:class&gt;object.item.videoItem.videoBroadcast&lt;/upnp:class&gt;&lt;upnp:channelNr&gt;{ch}&lt;/upnp:channelNr&gt;&lt;upnp:channelName&gt;{name}&lt;/upnp:channelName&gt;&lt;res protocolInfo=\"http-get:*:video/mpeg:DLNA.ORG_PN=AVC_TS_HD_60_AC3_ISO;DLNA.ORG_OP=00;DLNA.ORG_FLAGS=01700000000000000000000000000000\"&gt;http://{host}:{port}/auto/v{ch}&lt;/res&gt;&lt;res protocolInfo=\"http-get:*:video/mp2t:*\"&gt;http://{host}:{port}/auto/v{ch}&lt;/res&gt;&lt;res protocolInfo=\"http-get:*:video/vnd.dlna.mpeg-tts:DLNA.ORG_PN=AVC_TS_NA_ISO;DLNA.ORG_OP=00;DLNA.ORG_FLAGS=01700000000000000000000000000000\"&gt;http://{host}:{port}/auto/v{ch}&lt;/res&gt;&lt;/item&gt;&lt;/DIDL-Lite&gt;",
-            name = self.friendly_name,
-            ch = self.channel_number,
-            host = self.host_ip,
-            port = self.http_port
-        )
+        let raw = format!(
+            "<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\" xmlns:dlna=\"urn:schemas-dlna-org:metadata-1-0/\"><container id=\"Channels\" parentID=\"0\" restricted=\"1\"><dc:title>Channels</dc:title><upnp:class>object.container</upnp:class><dlna:containerType>Tuner_1_0</dlna:containerType></container>{item}</DIDL-Lite>",
+            item = self.raw_didl_item_xml()
+        );
+        escape_xml(&raw)
     }
 }

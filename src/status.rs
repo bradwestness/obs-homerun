@@ -1,85 +1,75 @@
+pub use crate::assets::{handle_htmx_js, handle_logo_png, handle_pico_css, handle_style_css};
 use crate::config::{Config, MediaMtxState};
-use axum::{
-    extract::State,
-    http::{header, HeaderValue, StatusCode},
-    response::{Html, IntoResponse},
+pub use crate::format::format_uptime;
+use crate::metrics::{
+    format_bitrate, format_bytes, DiagnosticsSnapshot, StreamMediaInfo, ViewerState,
 };
+pub use crate::probe::{
+    parse_rtsp_host_port, probe_rtsp_ingest, probe_rtsp_reachable, sanitize_rtsp_url,
+    IngestProbeReport, IngestProbeStatus,
+};
+pub use crate::status_api::{build_status_json, effective_media, handle_status_json};
+use axum::{extract::State, response::Html};
 use maud::{html, Markup, DOCTYPE};
 use std::sync::Arc;
-use std::time::Duration;
 
-const HTMX_JS: &str = include_str!("assets/htmx.min.js");
-const PICO_CSS: &str = include_str!("assets/pico.min.css");
-const STYLE_CSS: &str = include_str!("assets/style.css");
-const LOGO_PNG: &[u8] = include_bytes!("assets/logo.png");
+fn stream_health_badge(
+    snap: &DiagnosticsSnapshot,
+    probe: &IngestProbeReport,
+    media: &StreamMediaInfo,
+) -> (&'static str, &'static str) {
+    let any_reconnecting = snap
+        .viewers
+        .iter()
+        .any(|v| matches!(v.state, ViewerState::Reconnecting(_)));
 
-/// Extract `host:port` from an RTSP URL (defaulting to port `554`).
-#[must_use]
-pub fn parse_rtsp_host_port(url: &str) -> Option<String> {
-    let without_scheme = url
-        .strip_prefix("rtsp://")
-        .or_else(|| url.strip_prefix("rtsps://"))?;
-    let authority = without_scheme.split('/').next()?;
-    let host_port = authority.rsplit('@').next()?;
-    if host_port.is_empty() {
-        return None;
+    if any_reconnecting {
+        return ("pill warn", "Reconnecting");
     }
-
-    if host_port.starts_with('[') {
-        if host_port.contains("]:") {
-            Some(host_port.to_string())
-        } else {
-            Some(format!("{host_port}:554"))
+    if snap.active_viewers > 0 {
+        if media.has_video() && media.has_audio() {
+            return ("pill ok", "Healthy · A/V Locked");
         }
-    } else if host_port.contains(':') {
-        Some(host_port.to_string())
-    } else {
-        Some(format!("{host_port}:554"))
+        if media.has_video() {
+            return ("pill warn", "Degraded · No Audio");
+        }
+        return ("pill ok", "Streaming");
+    }
+    match probe.status {
+        IngestProbeStatus::Live(_) => ("pill ok", "OBS Live · Standby"),
+        IngestProbeStatus::Standby => ("pill", "Standby · Waiting for OBS"),
+        IngestProbeStatus::Offline => ("pill err", "Offline · RTSP Unreachable"),
     }
 }
 
-/// Fast non-blocking TCP reachability probe for the configured RTSP ingest.
-pub async fn probe_rtsp_reachable(url: &str) -> bool {
-    let Some(addr) = parse_rtsp_host_port(url) else {
-        return false;
-    };
-    matches!(
-        tokio::time::timeout(
-            Duration::from_millis(250),
-            tokio::net::TcpStream::connect(addr),
+fn live_pill(snap: &DiagnosticsSnapshot, probe: &IngestProbeReport, oob: bool) -> Markup {
+    let any_reconnecting = snap
+        .viewers
+        .iter()
+        .any(|v| matches!(v.state, ViewerState::Reconnecting(_)));
+
+    let (class, text) = if any_reconnecting {
+        (
+            "pill warn",
+            "RECONNECTING · Broadcaster Recovery".to_string(),
         )
-        .await,
-        Ok(Ok(_))
-    )
-}
-
-#[must_use]
-pub fn format_uptime(dur: Duration) -> String {
-    let total_secs = dur.as_secs();
-    let days = total_secs / 86_400;
-    let hours = (total_secs % 86_400) / 3_600;
-    let mins = (total_secs % 3_600) / 60;
-    let secs = total_secs % 60;
-
-    if days > 0 {
-        format!("{days}d {hours:02}h {mins:02}m {secs:02}s")
-    } else if hours > 0 {
-        format!("{hours}h {mins:02}m {secs:02}s")
-    } else if mins > 0 {
-        format!("{mins}m {secs:02}s")
+    } else if snap.active_viewers > 0 {
+        let noun = if snap.active_viewers == 1 {
+            "viewer"
+        } else {
+            "viewers"
+        };
+        let rate = format_bitrate(snap.aggregate_bitrate_bps);
+        (
+            "pill ok",
+            format!("LIVE · {} {noun} · {rate}", snap.active_viewers),
+        )
     } else {
-        format!("{secs}s")
-    }
-}
-
-fn live_pill(viewers: usize, rtsp_reachable: bool, oob: bool) -> Markup {
-    let (class, text) = if viewers > 0 {
-        let noun = if viewers == 1 { "viewer" } else { "viewers" };
-        ("pill ok", format!("LIVE · {viewers} {noun}"))
-    } else if rtsp_reachable {
-        ("pill ok", "READY · Standby".to_string())
-    } else {
-        ("pill warn", "WAITING · RTSP Offline".to_string())
+        match probe.status {
+            IngestProbeStatus::Live(_) => ("pill ok", "OBS LIVE · Ready for TV".to_string()),
+            IngestProbeStatus::Standby => ("pill ok", "READY · Standby".to_string()),
+            IngestProbeStatus::Offline => ("pill warn", "WAITING · RTSP Offline".to_string()),
+        }
     };
 
     html! {
@@ -89,12 +79,167 @@ fn live_pill(viewers: usize, rtsp_reachable: bool, oob: bool) -> Markup {
     }
 }
 
+fn render_stream_health_section(
+    config: &Config,
+    snap: &DiagnosticsSnapshot,
+    probe: &IngestProbeReport,
+    media: &StreamMediaInfo,
+) -> Markup {
+    let (health_class, health_label) = stream_health_badge(snap, probe, media);
+    let video_text = if media.has_video() {
+        media.video_summary()
+    } else if snap.active_viewers == 0 && !matches!(probe.status, IngestProbeStatus::Live(_)) {
+        "Idle (waiting for stream)".to_string()
+    } else {
+        "Not detected".to_string()
+    };
+    let audio_in = if media.has_audio() {
+        media.audio_summary()
+    } else if snap.active_viewers == 0 && !matches!(probe.status, IngestProbeStatus::Live(_)) {
+        "Idle".to_string()
+    } else {
+        "None detected".to_string()
+    };
+    let audio_out = if config.audio_codec == "copy" {
+        "copy passthrough".to_string()
+    } else {
+        format!(
+            "{} ({})",
+            config.audio_codec.to_uppercase(),
+            config.audio_bitrate
+        )
+    };
+    let reconnect_summary = if snap.total_reconnect_attempts == 0 {
+        "0 reconnects".to_string()
+    } else {
+        format!(
+            "{} / {} recovered",
+            snap.total_reconnect_successes, snap.total_reconnect_attempts
+        )
+    };
+
+    html! {
+        div class="diag-section" {
+            div class="diag-subhead" {
+                h3 { "Audio / Video Stream Health" }
+                span class=(health_class) { (health_label) }
+            }
+            div class="stats-grid" {
+                div class="stat" {
+                    span class="stat-label" { "Live Egress Bitrate" }
+                    span class="stat-val" { (format_bitrate(snap.aggregate_bitrate_bps)) }
+                    span class="stat-sub" {
+                        "Peak " (format_bitrate(snap.peak_bitrate_bps)) " · "
+                        (format_bytes(snap.total_bytes_streamed)) " total"
+                    }
+                }
+                div class="stat" {
+                    span class="stat-label" { "Video Track" }
+                    span class=(if media.has_video() { "stat-val ok-text" } else { "stat-val" }) {
+                        (video_text)
+                    }
+                    span class="stat-sub" { "Stream-copy (-c:v copy + dump_extra)" }
+                }
+                div class="stat" {
+                    span class="stat-label" { "Audio Track" }
+                    span class=(if media.has_audio() { "stat-val ok-text" } else { "stat-val" }) {
+                        (audio_in)
+                    }
+                    span class="stat-sub" { "Output: " (audio_out) }
+                }
+                div class="stat" {
+                    span class="stat-label" { "Reconnect Resilience" }
+                    span class="stat-val" { (reconnect_summary) }
+                    span class="stat-sub" {
+                        "Grace " (format!("{:.0}s", config.reconnect_grace.as_secs_f64()))
+                        @if let Some(age) = snap.last_packet_age {
+                            " · last packet " (format_uptime(age)) " ago"
+                        }
+                    }
+                }
+            }
+            @if let Some(ref err) = snap.last_error {
+                p class="diag-notice" {
+                    strong { "Last ingest notice" }
+                    @if let Some(age) = snap.last_error_age {
+                        " (" (format_uptime(age)) " ago)"
+                    }
+                    ": " code { (err) }
+                }
+            }
+        }
+    }
+}
+
+fn render_viewers_section(snap: &DiagnosticsSnapshot) -> Markup {
+    html! {
+        div class="diag-section" {
+            div class="diag-subhead" {
+                h3 { "Active Viewer Sessions" }
+                span class="stat-sub" {
+                    (snap.viewers.len()) " active · " (snap.total_connections) " total since boot"
+                }
+            }
+            @if snap.viewers.is_empty() {
+                p class="empty-sessions" {
+                    "No TVs currently tuned in — FFmpeg is stopped (0.0% CPU / 0% GPU)."
+                }
+            } @else {
+                div class="sessions-wrap" {
+                    table class="sessions-table" {
+                        thead {
+                            tr {
+                                th scope="col" { "Viewer" }
+                                th scope="col" { "Channel" }
+                                th scope="col" { "State" }
+                                th scope="col" { "Bitrate" }
+                                th scope="col" { "Transferred" }
+                                th scope="col" { "Duration" }
+                            }
+                        }
+                        tbody {
+                            @for viewer in &snap.viewers {
+                                @let state_class = match viewer.state {
+                                    ViewerState::Streaming => "pill ok pill-sm",
+                                    ViewerState::Connecting | ViewerState::Reconnecting(_) => "pill warn pill-sm",
+                                };
+                                tr {
+                                    td {
+                                        strong { "#" (viewer.id) " · " (viewer.client_label) }
+                                        br;
+                                        span class="stat-sub" { (viewer.client_addr) }
+                                    }
+                                    td { code { (viewer.path) } }
+                                    td {
+                                        span class=(state_class) { (viewer.state.label()) }
+                                        @if viewer.reconnects > 0 {
+                                            div class="stat-sub" { (viewer.reconnects) " reconnect(s)" }
+                                        }
+                                    }
+                                    td { (format_bitrate(viewer.bitrate_bps)) }
+                                    td { (format_bytes(viewer.bytes_sent)) }
+                                    td { (format_uptime(viewer.connected_for)) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 #[must_use]
-pub fn render_status_panel(config: &Config, rtsp_reachable: bool, include_oob: bool) -> Markup {
-    let viewers = config.metrics.active_viewers();
-    let total = config.metrics.total_connections();
+pub fn render_status_panel(
+    config: &Config,
+    probe: &IngestProbeReport,
+    include_oob: bool,
+) -> Markup {
+    let snap = config.metrics.snapshot();
+    let media = effective_media(&snap, probe);
     let uptime = format_uptime(config.metrics.uptime());
     let mtx = config.metrics.mediamtx_state();
+    let safe_rtsp = sanitize_rtsp_url(&config.rtsp_source);
 
     let (mtx_class, mtx_sub) = match mtx {
         MediaMtxState::EmbeddedRunning => ("stat-val ok-text", "Managed supervisor"),
@@ -102,11 +247,15 @@ pub fn render_status_panel(config: &Config, rtsp_reachable: bool, include_oob: b
         MediaMtxState::External => ("stat-val", "External service"),
     };
 
-    let (rtsp_class, rtsp_label) = if rtsp_reachable {
-        ("stat-val ok-text", "Reachable")
-    } else {
-        ("stat-val warn-text", "Unreachable")
+    let (rtsp_class, rtsp_label) = match probe.status {
+        IngestProbeStatus::Live(_) => ("stat-val ok-text", "OBS Feed Live"),
+        IngestProbeStatus::Standby => ("stat-val ok-text", "Reachable · Standby"),
+        IngestProbeStatus::Offline => ("stat-val warn-text", "Unreachable"),
     };
+
+    let rtsp_sub = probe
+        .latency_ms
+        .map_or_else(|| safe_rtsp.clone(), |ms| format!("{safe_rtsp} ({ms} ms)"));
 
     html! {
         article
@@ -131,8 +280,8 @@ pub fn render_status_panel(config: &Config, rtsp_reachable: bool, include_oob: b
             div class="stats-grid" {
                 div class="stat" {
                     span class="stat-label" { "Active TV Viewers" }
-                    span class="stat-val" { (viewers) }
-                    span class="stat-sub" { (total) " total since boot" }
+                    span class="stat-val" { (snap.active_viewers) }
+                    span class="stat-sub" { (snap.total_connections) " total since boot" }
                 }
 
                 div class="stat" {
@@ -150,20 +299,23 @@ pub fn render_status_panel(config: &Config, rtsp_reachable: bool, include_oob: b
                 div class="stat" {
                     span class="stat-label" { "RTSP Ingest" }
                     span class=(rtsp_class) { (rtsp_label) }
-                    span class="stat-sub" { (config.rtsp_source) }
+                    span class="stat-sub" { (rtsp_sub) }
                 }
             }
+
+            (render_stream_health_section(config, &snap, probe, &media))
+            (render_viewers_section(&snap))
         }
         @if include_oob {
-            (live_pill(viewers, rtsp_reachable, true))
+            (live_pill(&snap, probe, true))
         }
     }
 }
 
 #[must_use]
-pub fn render_status_page(config: &Config, rtsp_reachable: bool) -> Markup {
+pub fn render_status_page(config: &Config, probe: &IngestProbeReport) -> Markup {
     let version = env!("CARGO_PKG_VERSION");
-    let viewers = config.metrics.active_viewers();
+    let snap = config.metrics.snapshot();
     let base_url = format!("http://{}:{}", config.host_ip, config.http_port);
     let stream_path = format!("/auto/v{}", config.channel_number);
     let rtmp_ingest = format!("rtmp://{}:1935/live", config.host_ip);
@@ -188,10 +340,10 @@ pub fn render_status_page(config: &Config, rtsp_reachable: bool) -> Markup {
                             (config.friendly_name) " "
                             span class="badge" { "v" (version) }
                         }
-                        (live_pill(viewers, rtsp_reachable, false))
+                        (live_pill(&snap, probe, false))
                     }
 
-                    (render_status_panel(config, rtsp_reachable, false))
+                    (render_status_panel(config, probe, false))
 
                     article {
                         div class="card-head" { h2 { "Tuner Configuration" } }
@@ -217,6 +369,10 @@ pub fn render_status_page(config: &Config, rtsp_reachable: bool) -> Markup {
                                 dd { (format!("{:.1}s", config.buffer_sec)) " (muxdelay " (config.half_buffer) "s)" }
                             }
                             div class="kv" {
+                                dt { "Reconnect Grace" }
+                                dd { (format!("{:.1}s", config.reconnect_grace.as_secs_f64())) }
+                            }
+                            div class="kv" {
                                 dt { "Device UUID" }
                                 dd { code { (config.device_uuid) } }
                             }
@@ -229,6 +385,10 @@ pub fn render_status_page(config: &Config, rtsp_reachable: bool) -> Markup {
                             a class="endpoint" href=(stream_path) {
                                 strong { "MPEG-TS Channel Stream" }
                                 span { (base_url) (stream_path) }
+                            }
+                            a class="endpoint" href="/api/status" target="_blank" rel="noopener" {
+                                strong { "Live Diagnostics JSON" }
+                                span { "/api/status" }
                             }
                             a class="endpoint" href="/discover.json" target="_blank" rel="noopener" {
                                 strong { "HDHomeRun Discover" }
@@ -255,76 +415,11 @@ pub fn render_status_page(config: &Config, rtsp_reachable: bool) -> Markup {
 }
 
 pub async fn handle_index(State(config): State<Arc<Config>>) -> Html<String> {
-    let rtsp_reachable = probe_rtsp_reachable(&config.rtsp_source).await;
-    Html(render_status_page(&config, rtsp_reachable).into_string())
+    let probe = config.probe_ingest().await;
+    Html(render_status_page(&config, &probe).into_string())
 }
 
 pub async fn handle_status_partial(State(config): State<Arc<Config>>) -> Html<String> {
-    let rtsp_reachable = probe_rtsp_reachable(&config.rtsp_source).await;
-    Html(render_status_panel(&config, rtsp_reachable, true).into_string())
-}
-
-pub async fn handle_htmx_js() -> impl IntoResponse {
-    (
-        StatusCode::OK,
-        [
-            (
-                header::CONTENT_TYPE,
-                HeaderValue::from_static("text/javascript; charset=utf-8"),
-            ),
-            (
-                header::CACHE_CONTROL,
-                HeaderValue::from_static("public, max-age=3600"),
-            ),
-        ],
-        HTMX_JS,
-    )
-}
-
-pub async fn handle_pico_css() -> impl IntoResponse {
-    (
-        StatusCode::OK,
-        [
-            (
-                header::CONTENT_TYPE,
-                HeaderValue::from_static("text/css; charset=utf-8"),
-            ),
-            (
-                header::CACHE_CONTROL,
-                HeaderValue::from_static("public, max-age=3600"),
-            ),
-        ],
-        PICO_CSS,
-    )
-}
-
-pub async fn handle_style_css() -> impl IntoResponse {
-    (
-        StatusCode::OK,
-        [
-            (
-                header::CONTENT_TYPE,
-                HeaderValue::from_static("text/css; charset=utf-8"),
-            ),
-            (
-                header::CACHE_CONTROL,
-                HeaderValue::from_static("public, max-age=3600"),
-            ),
-        ],
-        STYLE_CSS,
-    )
-}
-
-pub async fn handle_logo_png() -> impl IntoResponse {
-    (
-        StatusCode::OK,
-        [
-            (header::CONTENT_TYPE, HeaderValue::from_static("image/png")),
-            (
-                header::CACHE_CONTROL,
-                HeaderValue::from_static("public, max-age=86400"),
-            ),
-        ],
-        LOGO_PNG,
-    )
+    let probe = config.probe_ingest().await;
+    Html(render_status_panel(&config, &probe, true).into_string())
 }

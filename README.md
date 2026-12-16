@@ -177,6 +177,10 @@ All settings are optional and have sensible defaults:
 | `HTTP_PORT` | `5004` | HTTP port for DLNA & virtual tuner streaming |
 | `HOST_IP` | *Auto-detected* | Outbound LAN IP (auto-detected from default gateway if omitted) |
 | `RTSP_SOURCE` | `rtsp://127.0.0.1:8554/live/stream` | Internal RTSP feed ingested by MediaMTX |
+| `RECONNECT_GRACE_SECONDS` | `10.0` | Broadcaster reconnect grace window (seconds) with exponential backoff |
+| `STREAM_READ_TIMEOUT_SECONDS` | `8.0` | Proactive RTSP read-stall timeout before recycling FFmpeg |
+| `STREAM_WRITE_TIMEOUT_SECONDS` | `15.0` | Viewer write-stall timeout to clean up half-open Wi-Fi clients |
+| `MAX_VIEWERS` | `8` | Maximum concurrent TV viewer streams allowed before returning `503` |
 
 ---
 

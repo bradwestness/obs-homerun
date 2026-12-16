@@ -1,5 +1,11 @@
+pub mod assets;
 pub mod config;
+pub mod ffmpeg;
+pub mod format;
 pub mod handlers;
+pub mod metrics;
+pub mod probe;
 pub mod ssdp;
 pub mod status;
+pub mod status_api;
 pub mod stream;
