@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-16
+
+### Added
+- Hardened RTSP/FFmpeg reconnect pipeline with bounded exponential backoff, proactive read/write stall timeouts, instant HTTP body drop-guard viewer disconnect cancellation, guaranteed `FFmpeg` child kill-and-reap cleanup, and graceful server shutdown stream teardown.
+- Pure-Rust non-blocking RTSP `DESCRIBE` + SDP ingest probe (`src/probe.rs`) that detects live OBS feeds and video/audio codecs with zero idle `FFmpeg` overhead.
+- Expanded live status dashboard (`/` and `/ui/status`) and new `/api/status` JSON diagnostics endpoint displaying real-time and peak egress bitrates, audio/video stream health, reconnect resilience stats, and active TV viewer sessions.
+- Configurable resilience environment variables: `RECONNECT_GRACE_SECONDS`, `STREAM_READ_TIMEOUT_SECONDS`, `STREAM_WRITE_TIMEOUT_SECONDS`, `MAX_VIEWERS`, and `FFMPEG_BIN`.
+- Skeuomorphic 1970s/80s living-room project site (`site/`) featuring an interactive woodgrain rabbit-ears CRT television, walnut wood paneling, deep-pile shag carpet, and clickable living-room errata (woodgrain TV remote, stray AA batteries, VHS tape, NES controller, and RF switch).
+
 ### Changed
 - Standardized repository hygiene: added Clippy complexity thresholds (`clippy.toml`, `cognitive_complexity`), enforced 500-line file-size gate in CI, added `cargo doc` warnings-as-errors gate, Dependabot, governance docs, and the `review-loop` workflow skill.
 

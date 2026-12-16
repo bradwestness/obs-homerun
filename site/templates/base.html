@@ -24,8 +24,8 @@
   <meta name="description" content="{{ page_desc }}" />
   <meta name="author" content="Brad Westness" />
   <link rel="canonical" href="{{ page_url }}" />
-  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#241912" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f3eadb" media="(prefers-color-scheme: light)" />
 
   <meta property="og:type" content="{{ og_type }}" />
   <meta property="og:site_name" content="{{ config.title }}" />
@@ -111,8 +111,9 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <a class="brand" href="/">
-        <img src="/logo.png" alt="OBS HomeRun" width="28" height="28" />
+        <img src="/logo.png" alt="OBS HomeRun" width="30" height="30" />
         <span>OBS HomeRun</span>
+        <span class="brand-ch" aria-hidden="true">CH 1.1</span>
       </a>
       <nav class="nav" aria-label="Primary">
         <a href="/#how-it-works">How It Works</a>
@@ -120,7 +121,7 @@
         <a href="/#config">Config</a>
         <a href="/docs/"{% if nav_path is starting_with(pat="/docs/") %} aria-current="page"{% endif %}>Docs</a>
         <a href="{{ config.extra.repo_url }}">GitHub</a>
-        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle living room lighting" title="Toggle Late Night / Saturday Morning lighting">
           {{ <icon name="sun" class="icon-sun" /> }}
           {{ <icon name="moon" class="icon-moon" /> }}
         </button>
@@ -134,7 +135,7 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span>MIT Licensed &middot; Built in Rust &middot; by <a href="{{ config.extra.author_url }}">Brad Westness</a></span>
+      <span>MIT Licensed &middot; Broadcast in Rust &middot; by <a href="{{ config.extra.author_url }}">Brad Westness</a></span>
       <span>
         <a href="/docs/">Docs</a> &middot;
         <a href="{{ config.extra.blog_post_url }}">Launch Post</a> &middot;
@@ -158,17 +159,19 @@
           else localStorage.removeItem(THEME_KEY);
         } catch (e) {}
       };
+      var toggleTheme = function () {
+        var target = getEffective() === "dark" ? "light" : "dark";
+        if (target === getSystem()) {
+          root.removeAttribute("data-theme");
+          save(null);
+        } else {
+          root.setAttribute("data-theme", target);
+          save(target);
+        }
+      };
+      window.__toggleLivingRoomTheme = toggleTheme;
       if (btn) {
-        btn.addEventListener("click", function () {
-          var target = getEffective() === "dark" ? "light" : "dark";
-          if (target === getSystem()) {
-            root.removeAttribute("data-theme");
-            save(null);
-          } else {
-            root.setAttribute("data-theme", target);
-            save(target);
-          }
-        });
+        btn.addEventListener("click", toggleTheme);
       }
       if (mq.addEventListener) {
         mq.addEventListener("change", function () {
@@ -181,5 +184,6 @@
       }
     })();
   </script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

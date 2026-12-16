@@ -3,11 +3,25 @@
 {% block content %}
 <section class="not-found">
   <div class="container container-narrow">
-    <h1>404 &mdash; Signal Lost</h1>
-    <p>The page you were looking for could not be tuned in.</p>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="/">Back to Home</a>
-      <a class="btn btn-secondary" href="/docs/">Browse Docs</a>
+    <div class="not-found-crt">
+      <div class="smpte-bars smpte-bars-mini" aria-hidden="true">
+        <span class="bar-silver"></span>
+        <span class="bar-yellow"></span>
+        <span class="bar-cyan"></span>
+        <span class="bar-green"></span>
+        <span class="bar-magenta"></span>
+        <span class="bar-red"></span>
+        <span class="bar-blue"></span>
+      </div>
+      <div class="not-found-body">
+        <span class="tv-guide-stamp">NO SIGNAL &middot; CHECK RABBIT EARS</span>
+        <h1>404 &mdash; Signal Lost</h1>
+        <p>The channel you were looking for could not be tuned in.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/">Tune to CH 1.1 (Home)</a>
+          <a class="btn btn-secondary" href="/docs/">Browse Docs</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>

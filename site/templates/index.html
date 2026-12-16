@@ -1,34 +1,424 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="hero" aria-labelledby="hero-title">
-  <div class="container hero-inner">
-    <img class="hero-logo" src="/logo.png" alt="OBS HomeRun retro rabbit-ears TV logo with OBS Studio emblem" width="116" height="116" />
-    <h1 id="hero-title">Turn OBS Studio into a virtual HDTV tuner for Smart TVs</h1>
-    <p class="subtitle">
-      <strong>Zero TV apps</strong> to install and no typing IP addresses into a clunky TV browser.
-      Stream your PC desktop or games natively to Samsung, LG, Sony, Roku, and any DLNA Smart TV as
-      <strong>Channel 1.1</strong>&mdash;with <strong>~14 MB idle RAM</strong> and <strong>0% GPU overhead</strong>.
-    </p>
+<section class="living-room-hero" aria-labelledby="hero-title">
+  <!-- Wood paneling wall backdrop -->
+  <div class="room-wall" aria-hidden="true"></div>
 
-    <div class="install-box">
-      <code>docker run -d --net=host --name obs-homerun ghcr.io/bradwestness/obs-homerun:latest</code>
+  <div class="container room-stage">
+    <!-- Retro Woodgrain Rabbit-Ears CRT Television -->
+    <div class="tv-unit" id="retro-tv" data-channel="1" data-power="on">
+      <!-- Chrome Rabbit Ears Antenna -->
+      <div class="rabbit-ears-wrap">
+        <button
+          type="button"
+          class="rabbit-ears-btn"
+          id="rabbit-ears-btn"
+          aria-label="Wiggle rabbit ears antenna"
+          title="Adjust rabbit ears for crisp reception"
+        >
+          <svg class="rabbit-ears-svg" viewBox="0 0 360 118" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="chromeRod" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#7c848c"/>
+                <stop offset="35%" stop-color="#f5f8fb"/>
+                <stop offset="65%" stop-color="#9aa3ac"/>
+                <stop offset="100%" stop-color="#5a6168"/>
+              </linearGradient>
+              <radialGradient id="goldTip" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fff0b3"/>
+                <stop offset="55%" stop-color="#e2a53c"/>
+                <stop offset="100%" stop-color="#8c5812"/>
+              </radialGradient>
+              <linearGradient id="baseDome" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4e463f"/>
+                <stop offset="55%" stop-color="#26201c"/>
+                <stop offset="100%" stop-color="#14100e"/>
+              </linearGradient>
+            </defs>
+            <!-- Subtle broadcast waves -->
+            <path class="signal-arc arc-outer" d="M132 30 Q180 6 228 30" stroke="#e8aa42" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+            <path class="signal-arc arc-inner" d="M148 45 Q180 28 212 45" stroke="#53c2be" stroke-width="3.5" stroke-linecap="round" opacity="0.8"/>
+            <!-- Left telescoping rod -->
+            <g class="ear-left">
+              <line x1="168" y1="98" x2="82" y2="20" stroke="#18120f" stroke-width="11" stroke-linecap="round" opacity="0.35"/>
+              <line x1="168" y1="96" x2="82" y2="18" stroke="url(#chromeRod)" stroke-width="7" stroke-linecap="round"/>
+              <line x1="120" y1="52" x2="82" y2="18" stroke="#e9eff5" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="80" cy="16" r="8.5" fill="url(#goldTip)" stroke="#3d2407" stroke-width="1.5"/>
+            </g>
+            <!-- Right telescoping rod -->
+            <g class="ear-right">
+              <line x1="192" y1="98" x2="278" y2="20" stroke="#18120f" stroke-width="11" stroke-linecap="round" opacity="0.35"/>
+              <line x1="192" y1="96" x2="278" y2="18" stroke="url(#chromeRod)" stroke-width="7" stroke-linecap="round"/>
+              <line x1="240" y1="52" x2="278" y2="18" stroke="#e9eff5" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="280" cy="16" r="8.5" fill="url(#goldTip)" stroke="#3d2407" stroke-width="1.5"/>
+            </g>
+            <!-- UHF loop ring -->
+            <ellipse cx="180" cy="72" rx="22" ry="15" stroke="#9aa3ac" stroke-width="3" fill="none" opacity="0.8"/>
+            <!-- Antenna base -->
+            <path d="M130 114 C132 92, 152 84, 180 84 C208 84, 228 92, 230 114 Z" fill="url(#baseDome)" stroke="#6c5e52" stroke-width="1.5"/>
+            <rect x="122" y="110" width="116" height="8" rx="3" fill="#1b1512"/>
+            <rect x="165" y="96" width="30" height="5" rx="2.5" fill="#d99b38"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Walnut Woodgrain TV Cabinet -->
+      <div class="tv-cabinet">
+        <div class="tv-trim-top" aria-hidden="true"></div>
+        <div class="tv-face">
+          <!-- Left: Recessed Glass CRT Tube -->
+          <div class="crt-housing">
+            <div class="crt-bezel">
+              <div class="crt-screen" id="crt-screen">
+                <div class="crt-scanlines" aria-hidden="true"></div>
+                <div class="crt-static" id="crt-static" aria-hidden="true"></div>
+                <div class="crt-glass" aria-hidden="true"></div>
+
+                <!-- On-Screen Display (OSD) -->
+                <div class="crt-osd" aria-live="polite">
+                  <span class="osd-ch" id="osd-channel">CH 1.1</span>
+                  <span class="osd-meta" id="osd-meta">STEREO AC-3 &middot; LIVE</span>
+                </div>
+
+                <!-- Channel 1.1: Primary Hero Broadcast -->
+                <div class="crt-channel crt-channel-1" data-ch-view="1">
+                  <div class="crt-hero-head">
+                    <img class="crt-logo" src="/logo.png" alt="OBS HomeRun retro rabbit-ears TV logo with OBS Studio emblem" width="76" height="76" />
+                    <div class="crt-eyebrow">VIRTUAL ATSC HDTV TUNER &middot; RUST ENGINE</div>
+                  </div>
+                  <h1 id="hero-title">Turn OBS Studio into a virtual HDTV tuner for Smart TVs</h1>
+                  <p class="crt-subtitle">
+                    <strong>Zero TV apps</strong> to install and no typing IP addresses with a remote.
+                    Stream your PC desktop or games natively to Samsung, LG, Sony, Roku, and any DLNA Smart TV as
+                    <strong>Channel 1.1</strong>&mdash;with <strong>~14 MB idle RAM</strong> and <strong>0% GPU overhead</strong>.
+                  </p>
+
+                  <div class="install-box">
+                    <code id="docker-cmd">docker run -d --net=host --name obs-homerun ghcr.io/bradwestness/obs-homerun:latest</code>
+                    <button type="button" class="copy-btn" id="copy-docker-btn" aria-label="Copy Docker command" title="Copy command">
+                      {{ <icon name="copy" class="icon-copy" /> }}
+                      {{ <icon name="check" class="icon-check" /> }}
+                      <span class="copy-label">Copy</span>
+                    </button>
+                  </div>
+
+                  <div class="cta-row">
+                    <a class="btn btn-primary" href="#quick-start"><span>Quick Start</span>{{ <icon name="arrow-right" /> }}</a>
+                    <a class="btn btn-secondary" href="/docs/">Read the Docs</a>
+                    <a class="btn btn-secondary" href="{{ config.extra.repo_url }}">View on GitHub</a>
+                  </div>
+                </div>
+
+                <!-- Channel 3: NES / Game Input Broadcast Telemetry Preview -->
+                <div class="crt-channel crt-channel-3" data-ch-view="3" hidden>
+                  <div class="nes-screen-badge">RF INPUT &middot; CH 3 &middot; GAME MODE</div>
+                  <h2 class="crt-alt-title">PLAYER 1 READY &mdash; ZERO-APP LIVING ROOM STREAM</h2>
+                  <div class="crt-telemetry-grid">
+                    <div class="crt-tele-cell">
+                      <span class="tele-k">VIDEO PIPELINE</span>
+                      <span class="tele-v">H.264 COPY + SPS/PPS</span>
+                    </div>
+                    <div class="crt-tele-cell">
+                      <span class="tele-k">BROADCAST AUDIO</span>
+                      <span class="tele-v">ATSC AC-3 &middot; 384K</span>
+                    </div>
+                    <div class="crt-tele-cell">
+                      <span class="tele-k">IDLE FOOTPRINT</span>
+                      <span class="tele-v">~14 MB RAM &middot; 0% GPU</span>
+                    </div>
+                    <div class="crt-tele-cell">
+                      <span class="tele-k">RECOVERY</span>
+                      <span class="tele-v">AUTO-RECONNECT + STALL GUARD</span>
+                    </div>
+                  </div>
+                  <p class="crt-alt-note">
+                    Use the wooden remote or VHF dial to flip channels, or tune back to <strong>CH 1.1</strong> for the main menu.
+                  </p>
+                  <div class="cta-row">
+                    <button type="button" class="btn btn-primary" data-tune-ch="1">Back to CH 1.1</button>
+                    <a class="btn btn-secondary" href="#quick-start">Set Up Now</a>
+                  </div>
+                </div>
+
+                <!-- Channel 4: SMPTE Broadcast Color Bars -->
+                <div class="crt-channel crt-channel-4" data-ch-view="4" hidden>
+                  <div class="smpte-bars" aria-hidden="true">
+                    <span class="bar-silver"></span>
+                    <span class="bar-yellow"></span>
+                    <span class="bar-cyan"></span>
+                    <span class="bar-green"></span>
+                    <span class="bar-magenta"></span>
+                    <span class="bar-red"></span>
+                    <span class="bar-blue"></span>
+                  </div>
+                  <div class="smpte-card">
+                    <div class="smpte-badge">PLEASE STAND BY &middot; TEST PATTERN</div>
+                    <p class="smpte-text">OBS HOMERUN &middot; 239.255.255.250:1900 &middot; PORT 5004</p>
+                    <button type="button" class="btn btn-primary" data-tune-ch="1">Return to CH 1.1</button>
+                  </div>
+                </div>
+
+                <!-- Powered Off State -->
+                <div class="crt-power-off" id="crt-power-off" hidden>
+                  <div class="crt-off-glint" aria-hidden="true"></div>
+                  <button type="button" class="crt-wake-btn" id="crt-wake-btn">Press POWER to turn TV on</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Brushed Metal Control Bay (Dials, LED, Power, Speaker Grille) -->
+          <aside class="tv-control-panel" aria-label="Television controls">
+            <div class="tv-channel-led">
+              <span class="led-caption">TUNER</span>
+              <span class="led-digits" id="led-digits">1.1</span>
+            </div>
+
+            <div class="tv-dials">
+              <div class="dial-block">
+                <button
+                  type="button"
+                  class="rotary-dial"
+                  id="vhf-dial"
+                  aria-label="VHF channel dial — click to change channel"
+                  title="Turn VHF channel dial"
+                >
+                  <span class="dial-ridge" aria-hidden="true"></span>
+                </button>
+                <span class="dial-label">VHF</span>
+              </div>
+
+              <div class="dial-block">
+                <button
+                  type="button"
+                  class="rotary-dial rotary-dial-uhf"
+                  id="uhf-dial"
+                  aria-label="UHF fine tune dial — click to toggle static pulse"
+                  title="Fine-tune UHF reception"
+                >
+                  <span class="dial-ridge" aria-hidden="true"></span>
+                </button>
+                <span class="dial-label">UHF</span>
+              </div>
+            </div>
+
+            <div class="tv-power-row">
+              <button
+                type="button"
+                class="tv-power-btn"
+                id="tv-power-btn"
+                aria-pressed="true"
+                aria-label="Toggle TV power"
+                title="Power"
+              >
+                {{ <icon name="power" /> }}
+                <span>PWR</span>
+              </button>
+              <span class="power-jewel" id="power-jewel" aria-hidden="true"></span>
+            </div>
+
+            <div class="speaker-grille" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+
+            <div class="tv-nameplate" aria-hidden="true">OBS HomeRun</div>
+          </aside>
+        </div>
+        <div class="tv-trim-bottom" aria-hidden="true"></div>
+      </div>
+
+      <!-- Mid-Century Tapered Console Legs -->
+      <div class="tv-legs" aria-hidden="true">
+        <span class="tv-leg tv-leg-left"></span>
+        <span class="tv-leg tv-leg-right"></span>
+      </div>
     </div>
+  </div>
 
-    <div class="cta-row">
-      <a class="btn btn-primary" href="#quick-start"><span>Quick Start</span>{{ <icon name="arrow-right" /> }}</a>
-      <a class="btn btn-secondary" href="/docs/">Read the Docs</a>
-      <a class="btn btn-secondary" href="{{ config.extra.repo_url }}">View on GitHub</a>
+  <!-- Walnut baseboard molding separating wood paneling from shag carpet -->
+  <div class="room-baseboard" aria-hidden="true"></div>
+
+  <!-- 1970s/80s Shag Carpet Living Room Floor with Interactive Errata -->
+  <div class="shag-carpet-band">
+    <div class="container errata-stage" aria-label="1980s living room carpet accessories">
+      <!-- 1. Classic VHS Tape -->
+      <button
+        type="button"
+        class="prop-btn prop-vhs"
+        id="prop-vhs"
+        aria-label="VHS tape labeled OBS Live Tapes — click to rewind spools"
+        title="Be kind, rewind! Click to spin tape spools"
+      >
+        <svg viewBox="0 0 230 132" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="vhsBody" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#363230"/>
+              <stop offset="100%" stop-color="#191615"/>
+            </linearGradient>
+            <linearGradient id="vhsStripe" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#d94e2a"/>
+              <stop offset="33%" stop-color="#e58c28"/>
+              <stop offset="66%" stop-color="#e9c44c"/>
+              <stop offset="100%" stop-color="#3b9c96"/>
+            </linearGradient>
+          </defs>
+          <!-- Drop shadow on shag -->
+          <rect x="8" y="14" width="216" height="114" rx="7" fill="#0d0804" opacity="0.45"/>
+          <!-- Cassette body -->
+          <rect x="4" y="6" width="216" height="114" rx="6" fill="url(#vhsBody)" stroke="#554d47" stroke-width="1.5"/>
+          <!-- Top flip dust guard -->
+          <rect x="6" y="7" width="212" height="14" rx="3" fill="#24201e"/>
+          <line x1="6" y1="21" x2="218" y2="21" stroke="#0d0a09" stroke-width="1.5"/>
+          <!-- Left tape spool window -->
+          <rect x="18" y="34" width="46" height="58" rx="6" fill="#0f0d0d" stroke="#47413c" stroke-width="1.5"/>
+          <g class="vhs-spool">
+            <circle cx="41" cy="63" r="17" fill="#2d2621" stroke="#75685d" stroke-width="1.5"/>
+            <circle cx="41" cy="63" r="7" fill="#e8dfd2"/>
+            <path d="M41 56v14M34 63h14" stroke="#2d2621" stroke-width="2"/>
+          </g>
+          <!-- Right tape spool window -->
+          <rect x="160" y="34" width="46" height="58" rx="6" fill="#0f0d0d" stroke="#47413c" stroke-width="1.5"/>
+          <g class="vhs-spool">
+            <circle cx="183" cy="63" r="14" fill="#2d2621" stroke="#75685d" stroke-width="1.5"/>
+            <circle cx="183" cy="63" r="7" fill="#e8dfd2"/>
+            <path d="M183 56v14M176 63h14" stroke="#2d2621" stroke-width="2"/>
+          </g>
+          <!-- Retro paper label -->
+          <rect x="70" y="31" width="84" height="72" rx="3" fill="#f5ecd8"/>
+          <rect x="70" y="31" width="84" height="11" rx="2" fill="url(#vhsStripe)"/>
+          <line x1="76" y1="56" x2="148" y2="56" stroke="#c8b99d" stroke-width="1"/>
+          <line x1="76" y1="70" x2="148" y2="70" stroke="#c8b99d" stroke-width="1"/>
+          <line x1="76" y1="84" x2="148" y2="84" stroke="#c8b99d" stroke-width="1"/>
+          <text x="112" y="53" text-anchor="middle" fill="#241b15" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700">OBS LIVE TAPES</text>
+          <text x="112" y="67" text-anchor="middle" fill="#8b331c" font-family="ui-monospace, monospace" font-size="7.5" font-weight="700">CH 1.1 &bull; SP 60fps</text>
+          <text x="112" y="81" text-anchor="middle" fill="#463b32" font-family="ui-monospace, monospace" font-size="6.8">T-120 &middot; AC-3 HI-FI</text>
+          <text x="112" y="96" text-anchor="middle" fill="#6b5e51" font-family="ui-monospace, monospace" font-size="6">BE KIND, REWIND</text>
+          <!-- Bottom grip ridges -->
+          <rect x="26" y="108" width="172" height="5" rx="2" fill="#12100f"/>
+        </svg>
+      </button>
+
+      <!-- 2. Random AA Batteries Rolled on the Shag -->
+      <div class="prop-batteries" aria-hidden="true">
+        <svg viewBox="0 0 116 96" fill="none">
+          <defs>
+            <linearGradient id="copperTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f2aa6b"/>
+              <stop offset="45%" stop-color="#c46b2c"/>
+              <stop offset="100%" stop-color="#6e3611"/>
+            </linearGradient>
+            <linearGradient id="batBlack" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4d4a48"/>
+              <stop offset="45%" stop-color="#1d1b1a"/>
+              <stop offset="100%" stop-color="#0b0a09"/>
+            </linearGradient>
+            <linearGradient id="batRed" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ef684e"/>
+              <stop offset="50%" stop-color="#b83020"/>
+              <stop offset="100%" stop-color="#64150d"/>
+            </linearGradient>
+          </defs>
+          <!-- Battery 1: Copper-top AA -->
+          <g transform="rotate(-14 54 34)">
+            <rect x="14" y="25" width="84" height="23" rx="4" fill="#0d0804" opacity="0.42"/>
+            <rect x="12" y="21" width="82" height="22" rx="3.5" fill="url(#batBlack)" stroke="#635c56" stroke-width="1"/>
+            <rect x="12" y="21" width="24" height="22" rx="3" fill="url(#copperTop)"/>
+            <rect x="94" y="27" width="5" height="10" rx="1.5" fill="#d8dde2"/>
+            <text x="58" y="35" text-anchor="middle" fill="#e8c26b" font-family="ui-monospace, monospace" font-size="7.5" font-weight="700">AA &middot; 1.5V</text>
+            <text x="23" y="35" text-anchor="middle" fill="#2b1204" font-family="sans-serif" font-size="8" font-weight="800">+</text>
+          </g>
+          <!-- Battery 2: Heavy Duty Red/Silver AA -->
+          <g transform="rotate(19 60 66)">
+            <rect x="18" y="59" width="84" height="23" rx="4" fill="#0d0804" opacity="0.42"/>
+            <rect x="16" y="55" width="82" height="22" rx="3.5" fill="url(#batRed)" stroke="#e6a67a" stroke-width="1"/>
+            <rect x="74" y="55" width="24" height="22" rx="3" fill="#cfd6dc"/>
+            <rect x="11" y="61" width="5" height="10" rx="1.5" fill="#d8dde2"/>
+            <text x="46" y="69" text-anchor="middle" fill="#fff2d6" font-family="ui-monospace, monospace" font-size="7" font-weight="700">HEAVY DUTY</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 3. Chunky Woodgrain 1980s Interactive TV Remote ("Clicker") -->
+      <div class="prop-remote" role="region" aria-label="Retro TV remote control">
+        <div class="remote-ir-led" id="remote-ir-led" aria-hidden="true"></div>
+        <div class="remote-faceplate">
+          <div class="remote-brand">CLICKER-84</div>
+          <div class="remote-top-row">
+            <button type="button" class="r-btn r-btn-red" id="remote-power" aria-label="Remote Power button">PWR</button>
+            <button type="button" class="r-btn r-btn-amber" id="remote-lamp" aria-label="Remote Lamp theme button">LAMP</button>
+          </div>
+          <div class="remote-ch-row">
+            <button type="button" class="r-btn" id="remote-ch-up" aria-label="Channel Up">CH +</button>
+            <button type="button" class="r-btn" id="remote-ch-dn" aria-label="Channel Down">CH &minus;</button>
+          </div>
+          <div class="remote-numpad">
+            <button type="button" class="r-key" data-tune-ch="1">1.1</button>
+            <button type="button" class="r-key" data-tune-ch="3">3</button>
+            <button type="button" class="r-key" data-tune-ch="4">4</button>
+          </div>
+          <div class="remote-hint">Works on TV!</div>
+        </div>
+      </div>
+
+      <!-- 4. Classic NES Controller on the Shag Carpet -->
+      <div class="prop-nes" role="region" aria-label="Classic 8-bit game controller">
+        <!-- Trailing black cord -->
+        <svg class="nes-cord" viewBox="0 0 120 44" fill="none" aria-hidden="true">
+          <path d="M58 44 C58 18, 22 30, 8 6" stroke="#181615" stroke-width="5" stroke-linecap="round"/>
+          <path d="M58 44 C58 18, 22 30, 8 6" stroke="#3c3734" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1 0"/>
+        </svg>
+        <div class="nes-shell">
+          <div class="nes-inner">
+            <!-- D-pad -->
+            <div class="nes-dpad" aria-hidden="true">
+              <span class="dpad-h"></span>
+              <span class="dpad-v"></span>
+              <span class="dpad-center"></span>
+            </div>
+            <!-- Center stripes & Start/Select -->
+            <div class="nes-mid">
+              <div class="nes-stripes" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="nes-mid-labels" aria-hidden="true">
+                <span>SELECT</span><span>START</span>
+              </div>
+              <div class="nes-mid-btns">
+                <button type="button" class="nes-pill" id="nes-select" aria-label="NES Select — tune to Channel 4 test card" title="Select: Test Pattern (CH 4)"></button>
+                <button type="button" class="nes-pill" id="nes-start" aria-label="NES Start — tune to Channel 3 game mode" title="Start: Game Input (CH 3)"></button>
+              </div>
+            </div>
+            <!-- B & A buttons -->
+            <div class="nes-ab">
+              <div class="nes-brand" aria-hidden="true">OBS-8BIT</div>
+              <div class="nes-ab-row">
+                <div class="nes-btn-well">
+                  <button type="button" class="nes-red-btn" id="nes-b" aria-label="B button — return to Channel 1.1" title="B: Channel 1.1"></button>
+                  <span>B</span>
+                </div>
+                <div class="nes-btn-well">
+                  <button type="button" class="nes-red-btn" id="nes-a" aria-label="A button — jump to Channel 3 game mode" title="A: Channel 3"></button>
+                  <span>A</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="section" aria-labelledby="features-title">
   <div class="container">
-    <h2 id="features-title">Built for Reliable Living-Room Streaming</h2>
-    <p class="section-lead">
-      Solves the exact broadcast and decoder failure modes that break generic DLNA media servers and wireless screen casting.
-    </p>
+    <div class="section-header">
+      <span class="tv-guide-stamp">TV GUIDE &middot; FEATURE LISTINGS</span>
+      <h2 id="features-title">Built for Reliable Living-Room Streaming</h2>
+      <p class="section-lead">
+        Solves the exact broadcast and decoder failure modes that break generic DLNA media servers and wireless screen casting.
+      </p>
+    </div>
     <div class="grid">
       <article class="card">
         <h3>
@@ -55,11 +445,11 @@
       <article class="card">
         <h3>
           {{ <icon name="activity" class="card-icon" /> }}
-          <span>Jitter-Free Playback</span>
+          <span>Hardened Reconnect &amp; Stall Guard</span>
         </h3>
         <p>
-          Maintains a configurable ~3-second clock cushion (<code>muxdelay</code>/<code>muxpreload</code>) and
-          expanded TCP buffers so Wi-Fi micro-stutters never trigger endless loading spinners.
+          Survives flaky Wi-Fi and OBS restarts with exponential-backoff reconnects, read/write stall timeouts, and
+          instant <code>SIGKILL</code> + reap cleanup the moment a TV turns off.
         </p>
       </article>
 
@@ -77,11 +467,11 @@
       <article class="card">
         <h3>
           {{ <icon name="gauge" class="card-icon" /> }}
-          <span>Built-in Status Dashboard</span>
+          <span>Live Bitrate &amp; A/V Diagnostics</span>
         </h3>
         <p>
-          Visit <code>http://&lt;host&gt;:5004/</code> for a live HTMX dashboard showing active viewers, MediaMTX
-          RTSP ingest health, and virtual tuner endpoints.
+          Visit <code>http://&lt;host&gt;:5004/</code> (or <code>/api/status</code>) for live egress bitrates,
+          zero-FFmpeg RTSP/SDP audio &amp; video health, and an active TV viewer sessions table.
         </p>
       </article>
 
@@ -101,11 +491,27 @@
 
 <section id="how-it-works" class="section section-alt" aria-labelledby="pipeline-title">
   <div class="container">
-    <h2 id="pipeline-title">How It Works</h2>
-    <p class="section-lead">
-      A single ~60 MB multi-arch container (<code>linux/amd64</code> &amp; <code>linux/arm64</code>) combining a Rust
-      UPnP/DLNA broadcaster, MediaMTX ingest, and on-demand FFmpeg remuxing.
-    </p>
+    <div class="section-header-split">
+      <div>
+        <span class="tv-guide-stamp">SIGNAL CHAIN &middot; 75&Omega; COAXIAL PATH</span>
+        <h2 id="pipeline-title">How It Works</h2>
+        <p class="section-lead">
+          A single ~60 MB multi-arch container (<code>linux/amd64</code> &amp; <code>linux/arm64</code>) combining a Rust
+          UPnP/DLNA broadcaster, MediaMTX ingest, and on-demand FFmpeg remuxing.
+        </p>
+      </div>
+      <!-- Fun miniature RF Switch Box errata badge -->
+      <div class="rf-switch-box" aria-hidden="true">
+        <div class="rf-switch-title">RF SWITCH</div>
+        <div class="rf-switch-track">
+          <span>TV</span>
+          <span class="rf-knob"></span>
+          <span>PC</span>
+        </div>
+        <div class="rf-switch-sub">CH 1.1 &middot; 75&Omega;</div>
+      </div>
+    </div>
+
     <div class="grid grid-4">
       <article class="card">
         <span class="pill-badge">1 &middot; RTMP :1935</span>
@@ -164,7 +570,7 @@
             <th scope="row">OBS streaming, no TV tuned</th>
             <td class="col-highlight">~16 MB</td>
             <td>&lt; 0.2% CPU &middot; 0% GPU</td>
-            <td>MediaMTX buffers live feed in memory; FFmpeg still not running</td>
+            <td>MediaMTX buffers live feed in memory; pure-Rust RTSP/SDP health check only</td>
           </tr>
           <tr>
             <th scope="row">TV actively watching</th>
@@ -176,7 +582,7 @@
             <th scope="row">TV turns off / switches input</th>
             <td class="col-highlight">~14 MB</td>
             <td>0.0% CPU &middot; 0% GPU</td>
-            <td>HTTP stream closes; FFmpeg is immediately terminated (<code>SIGKILL</code>)</td>
+            <td>Disconnect guard fires immediately; FFmpeg is killed &amp; reaped cleanly</td>
           </tr>
         </tbody>
       </table>
@@ -186,11 +592,14 @@
 
 <section id="quick-start" class="section" aria-labelledby="quickstart-title">
   <div class="container">
-    <h2 id="quickstart-title">Quick Start</h2>
-    <p class="section-lead">
-      Run with host networking (<code>--net=host</code> / <code>Network=host</code>) so SSDP multicast discovery
-      (<code>239.255.255.250:1900</code>) reaches Smart TVs on your LAN.
-    </p>
+    <div class="section-header">
+      <span class="tv-guide-stamp">OWNER&rsquo;S MANUAL &middot; HOOKUP GUIDE</span>
+      <h2 id="quickstart-title">Quick Start</h2>
+      <p class="section-lead">
+        Run with host networking (<code>--net=host</code> / <code>Network=host</code>) so SSDP multicast discovery
+        (<code>239.255.255.250:1900</code>) reaches Smart TVs on your LAN.
+      </p>
+    </div>
 
     <div class="code-stack">
       <div>
@@ -250,10 +659,13 @@ loginctl enable-linger $USER</code></pre>
 
 <section id="config" class="section section-alt" aria-labelledby="config-title">
   <div class="container">
-    <h2 id="config-title">Configuration &amp; Environment Variables</h2>
-    <p class="section-lead">
-      Every setting is optional with broadcast-ready defaults. Override any variable in your Quadlet, Docker Compose file, or <code>docker run -e</code> flags.
-    </p>
+    <div class="section-header">
+      <span class="tv-guide-stamp">REAR PANEL &middot; DIP SWITCHES &amp; TUNING</span>
+      <h2 id="config-title">Configuration &amp; Environment Variables</h2>
+      <p class="section-lead">
+        Every setting is optional with broadcast-ready defaults. Override any variable in your Quadlet, Docker Compose file, or <code>docker run -e</code> flags.
+      </p>
+    </div>
     <div class="compare-table-wrap">
       <table class="compare-table">
         <thead>
@@ -304,6 +716,26 @@ loginctl enable-linger $USER</code></pre>
             <td class="col-highlight"><code>rtsp://127.0.0.1:8554/live/stream</code></td>
             <td>Internal RTSP feed ingested by embedded MediaMTX</td>
           </tr>
+          <tr>
+            <th scope="row"><code>RECONNECT_GRACE_SECONDS</code></th>
+            <td class="col-highlight"><code>10.0</code></td>
+            <td>Broadcaster reconnect grace window with bounded exponential backoff</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>STREAM_READ_TIMEOUT_SECONDS</code></th>
+            <td class="col-highlight"><code>8.0</code></td>
+            <td>Proactive RTSP read-stall timeout before recycling FFmpeg and reconnecting</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>STREAM_WRITE_TIMEOUT_SECONDS</code></th>
+            <td class="col-highlight"><code>15.0</code></td>
+            <td>Client write-stall timeout to clean up half-open Wi-Fi viewer connections</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>MAX_VIEWERS</code></th>
+            <td class="col-highlight"><code>8</code></td>
+            <td>Maximum concurrent active TV streams (returns <code>503</code> when full)</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -312,10 +744,13 @@ loginctl enable-linger $USER</code></pre>
 
 <section class="section" aria-labelledby="guides-title">
   <div class="container">
-    <h2 id="guides-title">Documentation Guides</h2>
-    <p class="section-lead">
-      Step-by-step setup guides for every host OS, GPU encoder, firewall, and home router.
-    </p>
+    <div class="section-header">
+      <span class="tv-guide-stamp">MANUALS &amp; SCHEMATICS</span>
+      <h2 id="guides-title">Documentation Guides</h2>
+      <p class="section-lead">
+        Step-by-step setup guides for every host OS, GPU encoder, firewall, and home router.
+      </p>
+    </div>
     <div class="grid">
       <a class="link-card" href="/docs/host-os-setup/">
         <h3>Container Setup Guide</h3>
@@ -337,4 +772,189 @@ loginctl enable-linger $USER</code></pre>
     </div>
   </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var tv = document.getElementById("retro-tv");
+    if (!tv) return;
+
+    var channels = [
+      { id: 1, led: "1.1", osd: "CH 1.1", meta: "STEREO AC-3 · LIVE", dialAngle: 0 },
+      { id: 3, led: " 3 ", osd: "CH 3", meta: "RF GAME · 1080p60", dialAngle: 52 },
+      { id: 4, led: " 4 ", osd: "CH 4", meta: "SMPTE TEST CARD", dialAngle: 108 }
+    ];
+
+    var currentIdx = 0;
+    var powerOn = true;
+    var staticTimer = null;
+
+    var ledDigits = document.getElementById("led-digits");
+    var osdChannel = document.getElementById("osd-channel");
+    var osdMeta = document.getElementById("osd-meta");
+    var vhfDial = document.getElementById("vhf-dial");
+    var uhfDial = document.getElementById("uhf-dial");
+    var crtStatic = document.getElementById("crt-static");
+    var powerBtn = document.getElementById("tv-power-btn");
+    var powerOffOverlay = document.getElementById("crt-power-off");
+    var wakeBtn = document.getElementById("crt-wake-btn");
+    var irLed = document.getElementById("remote-ir-led");
+    var uhfAngle = 25;
+
+    function flashIr() {
+      if (!irLed) return;
+      irLed.classList.add("is-flashing");
+      window.setTimeout(function () { irLed.classList.remove("is-flashing"); }, 180);
+    }
+
+    function burstStatic(ms) {
+      if (!crtStatic || !powerOn) return;
+      crtStatic.classList.add("is-snow");
+      if (staticTimer) window.clearTimeout(staticTimer);
+      staticTimer = window.setTimeout(function () {
+        crtStatic.classList.remove("is-snow");
+      }, ms || 240);
+    }
+
+    function applyChannel(idx, skipStatic) {
+      currentIdx = ((idx % channels.length) + channels.length) % channels.length;
+      var ch = channels[currentIdx];
+      tv.setAttribute("data-channel", String(ch.id));
+      if (ledDigits) ledDigits.textContent = powerOn ? ch.led.trim() : "--";
+      if (osdChannel) osdChannel.textContent = ch.osd;
+      if (osdMeta) osdMeta.textContent = ch.meta;
+      if (vhfDial) vhfDial.style.setProperty("--dial-rot", ch.dialAngle + "deg");
+
+      var views = tv.querySelectorAll("[data-ch-view]");
+      for (var i = 0; i < views.length; i++) {
+        var viewCh = Number(views[i].getAttribute("data-ch-view"));
+        views[i].hidden = !powerOn || viewCh !== ch.id;
+      }
+      if (!skipStatic && powerOn) burstStatic(220);
+    }
+
+    function setPower(nextOn) {
+      powerOn = nextOn;
+      tv.setAttribute("data-power", powerOn ? "on" : "off");
+      if (powerBtn) powerBtn.setAttribute("aria-pressed", powerOn ? "true" : "false");
+      if (powerOffOverlay) powerOffOverlay.hidden = powerOn;
+      applyChannel(currentIdx, true);
+      if (powerOn) burstStatic(180);
+    }
+
+    function tuneById(chId) {
+      if (!powerOn) setPower(true);
+      for (var i = 0; i < channels.length; i++) {
+        if (channels[i].id === chId) {
+          applyChannel(i);
+          return;
+        }
+      }
+    }
+
+    if (vhfDial) {
+      vhfDial.addEventListener("click", function () {
+        if (!powerOn) setPower(true);
+        applyChannel(currentIdx + 1);
+      });
+    }
+
+    if (uhfDial) {
+      uhfDial.addEventListener("click", function () {
+        uhfAngle = (uhfAngle + 42) % 360;
+        uhfDial.style.setProperty("--dial-rot", uhfAngle + "deg");
+        burstStatic(280);
+      });
+    }
+
+    if (powerBtn) {
+      powerBtn.addEventListener("click", function () { setPower(!powerOn); });
+    }
+    if (wakeBtn) {
+      wakeBtn.addEventListener("click", function () { setPower(true); });
+    }
+
+    var earsBtn = document.getElementById("rabbit-ears-btn");
+    if (earsBtn) {
+      earsBtn.addEventListener("click", function () {
+        earsBtn.classList.toggle("is-adjusted");
+        burstStatic(200);
+      });
+    }
+
+    var remotePwr = document.getElementById("remote-power");
+    if (remotePwr) {
+      remotePwr.addEventListener("click", function () { flashIr(); setPower(!powerOn); });
+    }
+    var remoteLamp = document.getElementById("remote-lamp");
+    if (remoteLamp) {
+      remoteLamp.addEventListener("click", function () {
+        flashIr();
+        if (window.__toggleLivingRoomTheme) window.__toggleLivingRoomTheme();
+      });
+    }
+    var remoteUp = document.getElementById("remote-ch-up");
+    if (remoteUp) {
+      remoteUp.addEventListener("click", function () {
+        flashIr();
+        if (!powerOn) setPower(true);
+        applyChannel(currentIdx + 1);
+      });
+    }
+    var remoteDn = document.getElementById("remote-ch-dn");
+    if (remoteDn) {
+      remoteDn.addEventListener("click", function () {
+        flashIr();
+        if (!powerOn) setPower(true);
+        applyChannel(currentIdx - 1);
+      });
+    }
+
+    var tuneButtons = document.querySelectorAll("[data-tune-ch]");
+    for (var j = 0; j < tuneButtons.length; j++) {
+      tuneButtons[j].addEventListener("click", function (ev) {
+        var target = Number(ev.currentTarget.getAttribute("data-tune-ch"));
+        flashIr();
+        tuneById(target);
+      });
+    }
+
+    var vhsBtn = document.getElementById("prop-vhs");
+    if (vhsBtn) {
+      vhsBtn.addEventListener("click", function () {
+        vhsBtn.classList.remove("is-rewinding");
+        void vhsBtn.offsetWidth;
+        vhsBtn.classList.add("is-rewinding");
+      });
+    }
+
+    var nesA = document.getElementById("nes-a");
+    var nesStart = document.getElementById("nes-start");
+    var nesB = document.getElementById("nes-b");
+    var nesSelect = document.getElementById("nes-select");
+    if (nesA) nesA.addEventListener("click", function () { tuneById(3); });
+    if (nesStart) nesStart.addEventListener("click", function () { tuneById(3); });
+    if (nesB) nesB.addEventListener("click", function () { tuneById(1); });
+    if (nesSelect) nesSelect.addEventListener("click", function () { tuneById(4); });
+
+    var copyBtn = document.getElementById("copy-docker-btn");
+    var dockerCmd = document.getElementById("docker-cmd");
+    if (copyBtn && dockerCmd && navigator.clipboard) {
+      copyBtn.addEventListener("click", function () {
+        navigator.clipboard.writeText(dockerCmd.textContent.trim()).then(function () {
+          copyBtn.classList.add("is-copied");
+          var label = copyBtn.querySelector(".copy-label");
+          if (label) label.textContent = "Copied";
+          window.setTimeout(function () {
+            copyBtn.classList.remove("is-copied");
+            if (label) label.textContent = "Copy";
+          }, 1800);
+        }).catch(function () {});
+      });
+    }
+
+    applyChannel(0, true);
+  })();
+</script>
 {% endblock %}
