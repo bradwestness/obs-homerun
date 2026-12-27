@@ -83,9 +83,16 @@ loginctl enable-linger $USER
 
 ---
 
-### Option B: Docker Desktop (Windows 11 & macOS)
+### Option B: Docker Desktop (Windows 11 & macOS) or Homebrew
 
-For Windows and macOS, Docker Desktop is the standard path.
+For macOS and Linux native installs (without containers), you can also install via Homebrew (includes `ffmpeg` and `brew services` support):
+
+```bash
+brew install bradwestness/tap/obs-homerun
+brew services start bradwestness/tap/obs-homerun
+```
+
+For Windows and macOS container deployments, Docker Desktop is the standard path.
 - **Windows 11:** Requires [WSL2 Mirrored Networking](docs/host-os-setup.md#windows-11-docker-desktop) (`networkingMode=mirrored`) so multicast discovery reaches your physical LAN.
 - **macOS:** Docker Desktop 4.34+ supports host networking out of the box.
 
