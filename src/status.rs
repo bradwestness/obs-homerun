@@ -9,8 +9,8 @@ pub use crate::probe::{
     IngestProbeReport, IngestProbeStatus,
 };
 pub use crate::status_api::{build_status_json, effective_media, handle_status_json};
-use axum::{extract::State, response::Html};
-use maud::{html, Markup, DOCTYPE};
+use axum::{extract::State, response::Html as AxumHtml};
+use maud::{html, Html, DOCTYPE};
 use std::sync::Arc;
 
 fn stream_health_badge(
@@ -42,7 +42,7 @@ fn stream_health_badge(
     }
 }
 
-fn live_pill(snap: &DiagnosticsSnapshot, probe: &IngestProbeReport, oob: bool) -> Markup {
+fn live_pill(snap: &DiagnosticsSnapshot, probe: &IngestProbeReport, oob: bool) -> Html {
     let any_reconnecting = snap
         .viewers
         .iter()
@@ -84,7 +84,7 @@ fn render_stream_health_section(
     snap: &DiagnosticsSnapshot,
     probe: &IngestProbeReport,
     media: &StreamMediaInfo,
-) -> Markup {
+) -> Html {
     let (health_class, health_label) = stream_health_badge(snap, probe, media);
     let video_text = if media.has_video() {
         media.video_summary()
@@ -171,7 +171,7 @@ fn render_stream_health_section(
     }
 }
 
-fn render_viewers_section(snap: &DiagnosticsSnapshot) -> Markup {
+fn render_viewers_section(snap: &DiagnosticsSnapshot) -> Html {
     html! {
         div class="diag-section" {
             div class="diag-subhead" {
@@ -230,11 +230,7 @@ fn render_viewers_section(snap: &DiagnosticsSnapshot) -> Markup {
 }
 
 #[must_use]
-pub fn render_status_panel(
-    config: &Config,
-    probe: &IngestProbeReport,
-    include_oob: bool,
-) -> Markup {
+pub fn render_status_panel(config: &Config, probe: &IngestProbeReport, include_oob: bool) -> Html {
     let snap = config.metrics.snapshot();
     let media = effective_media(&snap, probe);
     let uptime = format_uptime(config.metrics.uptime());
@@ -313,7 +309,7 @@ pub fn render_status_panel(
 }
 
 #[must_use]
-pub fn render_status_page(config: &Config, probe: &IngestProbeReport) -> Markup {
+pub fn render_status_page(config: &Config, probe: &IngestProbeReport) -> Html {
     let version = env!("CARGO_PKG_VERSION");
     let snap = config.metrics.snapshot();
     let base_url = format!("http://{}:{}", config.host_ip, config.http_port);
@@ -414,12 +410,12 @@ pub fn render_status_page(config: &Config, probe: &IngestProbeReport) -> Markup 
     }
 }
 
-pub async fn handle_index(State(config): State<Arc<Config>>) -> Html<String> {
+pub async fn handle_index(State(config): State<Arc<Config>>) -> AxumHtml<String> {
     let probe = config.probe_ingest().await;
-    Html(render_status_page(&config, &probe).into_string())
+    AxumHtml(render_status_page(&config, &probe).into_string())
 }
 
-pub async fn handle_status_partial(State(config): State<Arc<Config>>) -> Html<String> {
+pub async fn handle_status_partial(State(config): State<Arc<Config>>) -> AxumHtml<String> {
     let probe = config.probe_ingest().await;
-    Html(render_status_panel(&config, &probe, true).into_string())
+    AxumHtml(render_status_panel(&config, &probe, true).into_string())
 }
