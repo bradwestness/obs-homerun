@@ -1,0 +1,45 @@
+; Native unit test suite for `obs_homerun_site/render` and `ext/slipform/markdown`.
+(module obs_homerun_site/tests/site_suite
+  (use std/text/str as tstr)
+  (use ext/slipform/markdown as md)
+  (use obs_homerun_site/render as ren)
+
+  (fn test_render_seo_and_cards
+    (params)
+    (eff alloc)
+    (ret bool)
+    (body
+      (let app_ld (call ren::render_json_ld_app))
+      (if (not (call tstr::contains app_ld "\"@type\":\"SoftwareApplication\"")) (then (ret false)))
+      (let art_ld (call ren::render_json_ld_article "Guide \"1\"" "A <script> desc" "https://obshomerun.westness.cc/docs/g/"))
+      (if (not (call tstr::contains art_ld "Guide \\\"1\\\"")) (then (ret false)))
+      (if (call tstr::contains art_ld "<script>") (then (ret false)))
+      (let seo (call ren::render_seo_html "Guide | OBS HomeRun" "A & B" "https://obshomerun.westness.cc/docs/g/" true art_ld))
+      (if (not (call tstr::contains seo "<title>Guide | OBS HomeRun</title>")) (then (ret false)))
+      (if (not (call tstr::contains seo "A &amp; B")) (then (ret false)))
+      (if (not (call tstr::contains seo "og:type\" content=\"article\"")) (then (ret false)))
+      (let card (call ren::render_doc_card "/docs/setup/" "Setup & Tuning" "Quick guide"))
+      (if (not (call tstr::contains card "href=\"/docs/setup/\"")) (then (ret false)))
+      (if (not (call tstr::contains card "Setup &amp; Tuning")) (then (ret false)))
+      (let sm (call ren::render_sitemap_xml "https://obshomerun.westness.cc/\nhttps://obshomerun.westness.cc/docs/\n"))
+      (if (not (call tstr::contains sm "<loc>https://obshomerun.westness.cc/docs/</loc>")) (then (ret false)))
+      (ret true)))
+
+  (fn test_markdown_and_icons
+    (params)
+    (eff alloc)
+    (ret bool)
+    (body
+      (let raw "+++\ntitle = \"Guide\"\nweight = 2\n+++\n# Guide\n\n> {{ <icon name=\"lightbulb\" /> }} **Tip:** Use `ac3` and {{ <icon name=\"alert-triangle\" /> }} avoid <script>bad</script>.\n\n## Section One\n\n```bash\ndocker ps\n```\n")
+      (if (not (call tstr::contains (call md::md_frontmatter_get raw "title") "Guide")) (then (ret false)))
+      (let exp (call ren::expand_icon_shortcodes (call md::md_strip_frontmatter raw)))
+      (let rec (call md::md_render_doc_ex exp "" "" 7))
+      (let html (call ren::hydrate_icon_placeholders (call md::md_record_field rec 3)))
+      (if (call tstr::contains html "{{ <icon") (then (ret false)))
+      (if (call tstr::contains html "@@ICON_") (then (ret false)))
+      (if (not (call tstr::contains html "<svg class=\"icon\"")) (then (ret false)))
+      (if (not (call tstr::contains html "id=\"section-one\"")) (then (ret false)))
+      (if (not (call tstr::contains html "class=\"code-copy\"")) (then (ret false)))
+      (if (not (call tstr::contains html "&lt;script&gt;")) (then (ret false)))
+      (ret true)))
+)

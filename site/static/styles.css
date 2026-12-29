@@ -1939,6 +1939,82 @@ code {
   margin: 16px 0 20px;
 }
 
+.doc-content .code-block {
+  position: relative;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  overflow: visible;
+  box-shadow: none;
+  margin: 16px 0 20px;
+}
+
+.doc-content .code-block pre {
+  margin: 0;
+  padding-right: 76px;
+}
+
+.doc-content .code-copy {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(232, 170, 66, 0.45);
+  background: linear-gradient(180deg, #3c342b, #231d17);
+  color: #f7deb0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.doc-content .code-copy:hover {
+  border-color: #f0be67;
+  color: #ffffff;
+}
+
+.doc-content .code-copy.is-copied {
+  border-color: #6df29a;
+  color: #6df29a;
+}
+
+.doc-content .heading-anchor {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  color: var(--muted);
+  opacity: 0;
+  text-decoration: none;
+  vertical-align: middle;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.doc-content h2:hover .heading-anchor,
+.doc-content h3:hover .heading-anchor,
+.doc-content h4:hover .heading-anchor,
+.doc-content .heading-anchor:focus-visible {
+  opacity: 0.9;
+}
+
+.doc-content .heading-anchor:hover {
+  color: var(--accent);
+}
+
+.doc-content .table-wrapper {
+  overflow-x: auto;
+  margin: 18px 0 22px;
+}
+
+.doc-content .table-wrapper table {
+  margin: 0;
+}
+
+.tok-ct { color: var(--tok-num); }
+.tok-op { color: var(--accent); }
+.tok-pun { color: #b9aa98; }
+.tok-err { color: var(--accent-rust); }
+
 .doc-content table {
   width: 100%;
   border-collapse: separate;

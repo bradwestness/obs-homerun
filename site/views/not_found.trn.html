@@ -1,6 +1,7 @@
-{% extends "base.html" %}
-
-{% block content %}
+<!-- @params seo_html: raw -->
+@extends('layouts/base.trn.html')
+@slot('seo')@raw(seo_html)@endslot
+@slot('content')
 <section class="not-found">
   <div class="container container-narrow">
     <div class="not-found-crt">
@@ -25,4 +26,4 @@
     </div>
   </div>
 </section>
-{% endblock %}
+@endslot

@@ -1,0 +1,20 @@
+<!-- @params seo_html: raw, cards_html: raw -->
+@extends('layouts/base.trn.html')
+@slot('seo')@raw(seo_html)@endslot
+@slot('nav_docs') aria-current="page"@endslot
+@slot('content')
+<section class="page-header">
+  <div class="container">
+    <h1>Documentation</h1>
+    <p>Guides for hosting OBS HomeRun, tuning OBS Studio encoders, and configuring your home network.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid">
+      @raw(cards_html)
+    </div>
+  </div>
+</section>
+@endslot

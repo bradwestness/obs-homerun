@@ -1,0 +1,156 @@
+; Pure-Terrane browser Wasm controller for `obshomerun.westness.cc` (`obs_homerun_client/main`).
+(module obs_homerun_client/main
+  (use std/core/cursor as cur)
+  (use ext/browser/js as js)
+  (use ext/browser/dom as dom)
+  (use ext/browser/ux as ux)
+  (use ext/browser/device as dev)
+  (use obs_homerun_client/tv as tv)
+
+  (fn trim_ws
+    (params (ref s bytes))
+    (eff alloc)
+    (ens (le (len result) (len s)))
+    (ret bytes)
+    (body
+      (let n (len s))
+      (let_mut st 0)
+      (while (inv (and (ge st 0) (le st n))) (decreases (sub n st))
+        (and (lt st n) (le (load_u8 s st) 32))
+        (set st (add st 1)))
+      (let_mut en n)
+      (while (inv (and (ge en st) (le en n))) (decreases (sub en st))
+        (and (gt en st) (le (load_u8 s (sub en 1)) 32))
+        (set en (sub en 1)))
+      (ret (subslice_bytes s st (sub en st)))))
+
+  (fn mount_docker_copy
+    (params)
+    (eff alloc dom)
+    (ret unit)
+    (body
+      (let btn (call js::query_el "#copy-docker-btn"))
+      (let cmd_el (call js::query_el "#docker-cmd"))
+      (if (or (le btn 0) (le cmd_el 0))
+        (then (do (call js::drop btn)) (do (call js::drop cmd_el)) (ret unit)))
+      (let kept_btn (call js::retain btn))
+      (let kept_cmd (call js::retain cmd_el))
+      (let on_click (lambda js::JsHandler
+                      (cap (kept_btn i64) (kept_cmd i64))
+                      (params (val _e i64) (val _u i64))
+                      (let raw (call js::get_str kept_cmd "textContent"))
+                      (let trimmed (call trim_ws raw))
+                      (let on_cp (lambda dom::JsCallback
+                                   (cap (kept_btn i64))
+                                   (params (ref st_s bytes))
+                                   (if (call cur::bytes_eq st_s "ok")
+                                     (then
+                                       (let cl (call js::get kept_btn "classList"))
+                                       (if (gt cl 0)
+                                         (then
+                                           (do (call js::drop (call js::call1_str cl "add" "is-copied")))
+                                           (do (call js::drop cl))))
+                                       (let lbl (call js::call1_str kept_btn "querySelector" ".copy-label"))
+                                       (if (gt lbl 0)
+                                         (then
+                                           (do (call js::set_str lbl "textContent" "Copied"))
+                                           (do (call js::drop lbl))))
+                                       (let on_t (lambda dom::TimerHandler
+                                                   (cap (kept_btn i64))
+                                                   (params)
+                                                   (let cl2 (call js::get kept_btn "classList"))
+                                                   (if (gt cl2 0)
+                                                     (then
+                                                       (do (call js::drop (call js::call1_str cl2 "remove" "is-copied")))
+                                                       (do (call js::drop cl2))))
+                                                   (let lbl2 (call js::call1_str kept_btn "querySelector" ".copy-label"))
+                                                   (if (gt lbl2 0)
+                                                     (then
+                                                       (do (call js::set_str lbl2 "textContent" "Copy"))
+                                                       (do (call js::drop lbl2))))
+                                                   (ret unit)))
+                                       (do (call dom::set_timeout 1800 on_t))))
+                                   (ret "")))
+                      (let _c (call dev::clipboard_write trimmed on_cp))
+                      (ret 0)))
+      (do (call js::on_event btn "click" on_click))
+      (do (call js::drop btn))
+      (do (call js::drop cmd_el))
+      (ret unit)))
+
+  (fn bind_doc_copy_btn
+    (params (val btn i64))
+    (eff alloc dom)
+    (ret unit)
+    (body
+      (if (le btn 0) (then (ret unit)))
+      (let kept (call js::retain btn))
+      (let on_click (lambda js::JsHandler
+                      (cap (kept i64))
+                      (params (val _e i64) (val _u i64))
+                      (let blk (call js::call1_str kept "closest" ".code-block"))
+                      (if (gt blk 0)
+                        (then
+                          (let code_el (call js::call1_str blk "querySelector" "code"))
+                          (if (gt code_el 0)
+                            (then
+                              (let txt (call js::get_str code_el "textContent"))
+                              (do (call js::drop code_el))
+                              (let on_cp (lambda dom::JsCallback
+                                           (cap (kept i64))
+                                           (params (ref st_s bytes))
+                                           (if (call cur::bytes_eq st_s "ok")
+                                             (then
+                                               (do (call js::set_str kept "textContent" "Copied"))
+                                               (let cl (call js::get kept "classList"))
+                                               (if (gt cl 0)
+                                                 (then
+                                                   (do (call js::drop (call js::call1_str cl "add" "is-copied")))
+                                                   (do (call js::drop cl))))
+                                               (let on_t (lambda dom::TimerHandler
+                                                           (cap (kept i64))
+                                                           (params)
+                                                           (do (call js::set_str kept "textContent" "Copy"))
+                                                           (let cl2 (call js::get kept "classList"))
+                                                           (if (gt cl2 0)
+                                                             (then
+                                                               (do (call js::drop (call js::call1_str cl2 "remove" "is-copied")))
+                                                               (do (call js::drop cl2))))
+                                                           (ret unit)))
+                                               (do (call dom::set_timeout 1800 on_t))))
+                                           (ret "")))
+                              (let _c (call dev::clipboard_write txt on_cp))))
+                          (do (call js::drop blk))))
+                      (ret 0)))
+      (do (call js::on_event btn "click" on_click))
+      (ret unit)))
+
+  (fn mount_doc_copy_buttons
+    (params)
+    (eff alloc dom)
+    (ret unit)
+    (body
+      (let list (call js::call1_str js::JS_DOC "querySelectorAll" ".doc-content .code-copy"))
+      (if (le list 0) (then (ret unit)))
+      (let cnt (call js::get_i64 list "length"))
+      (let lim (select (gt cnt 256) 256 (select (lt cnt 0) 0 cnt)))
+      (let_mut i 0)
+      (while (inv (and (ge i 0) (le i lim))) (decreases (sub lim i)) (lt i lim)
+        (let btn (call js::get_idx list i))
+        (do (call bind_doc_copy_btn btn))
+        (do (call js::drop btn))
+        (set i (add i 1)))
+      (do (call js::drop list))
+      (ret unit)))
+
+  (fn mount
+    (params)
+    (eff alloc dom)
+    (ret unit)
+    (body
+      (do (call ux::mount_theme_toggle "#theme-toggle" "theme" true))
+      (do (call tv::mount_tv))
+      (do (call mount_docker_copy))
+      (do (call mount_doc_copy_buttons))
+      (ret unit)))
+)

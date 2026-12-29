@@ -1,0 +1,225 @@
+  <div class="container room-stage">
+    <!-- Retro Woodgrain Rabbit-Ears CRT Television -->
+    <div class="tv-unit" id="retro-tv" data-channel="1" data-power="on">
+      <!-- Chrome Rabbit Ears Antenna -->
+      <div class="rabbit-ears-wrap">
+        <button
+          type="button"
+          class="rabbit-ears-btn"
+          id="rabbit-ears-btn"
+          aria-label="Wiggle rabbit ears antenna"
+          title="Adjust rabbit ears for crisp reception"
+        >
+          <svg class="rabbit-ears-svg" viewBox="0 0 360 118" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="chromeRod" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#7c848c"/>
+                <stop offset="35%" stop-color="#f5f8fb"/>
+                <stop offset="65%" stop-color="#9aa3ac"/>
+                <stop offset="100%" stop-color="#5a6168"/>
+              </linearGradient>
+              <radialGradient id="goldTip" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fff0b3"/>
+                <stop offset="55%" stop-color="#e2a53c"/>
+                <stop offset="100%" stop-color="#8c5812"/>
+              </radialGradient>
+              <linearGradient id="baseDome" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4e463f"/>
+                <stop offset="55%" stop-color="#26201c"/>
+                <stop offset="100%" stop-color="#14100e"/>
+              </linearGradient>
+            </defs>
+            <path class="signal-arc arc-outer" d="M132 30 Q180 6 228 30" stroke="#e8aa42" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+            <path class="signal-arc arc-inner" d="M148 45 Q180 28 212 45" stroke="#53c2be" stroke-width="3.5" stroke-linecap="round" opacity="0.8"/>
+            <g class="ear-left">
+              <line x1="168" y1="98" x2="82" y2="20" stroke="#18120f" stroke-width="11" stroke-linecap="round" opacity="0.35"/>
+              <line x1="168" y1="96" x2="82" y2="18" stroke="url(#chromeRod)" stroke-width="7" stroke-linecap="round"/>
+              <line x1="120" y1="52" x2="82" y2="18" stroke="#e9eff5" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="80" cy="16" r="8.5" fill="url(#goldTip)" stroke="#3d2407" stroke-width="1.5"/>
+            </g>
+            <g class="ear-right">
+              <line x1="192" y1="98" x2="278" y2="20" stroke="#18120f" stroke-width="11" stroke-linecap="round" opacity="0.35"/>
+              <line x1="192" y1="96" x2="278" y2="18" stroke="url(#chromeRod)" stroke-width="7" stroke-linecap="round"/>
+              <line x1="240" y1="52" x2="278" y2="18" stroke="#e9eff5" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="280" cy="16" r="8.5" fill="url(#goldTip)" stroke="#3d2407" stroke-width="1.5"/>
+            </g>
+            <ellipse cx="180" cy="72" rx="22" ry="15" stroke="#9aa3ac" stroke-width="3" fill="none" opacity="0.8"/>
+            <path d="M130 114 C132 92, 152 84, 180 84 C208 84, 228 92, 230 114 Z" fill="url(#baseDome)" stroke="#6c5e52" stroke-width="1.5"/>
+            <rect x="122" y="110" width="116" height="8" rx="3" fill="#1b1512"/>
+            <rect x="165" y="96" width="30" height="5" rx="2.5" fill="#d99b38"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Walnut Woodgrain TV Cabinet -->
+      <div class="tv-cabinet">
+        <div class="tv-trim-top" aria-hidden="true"></div>
+        <div class="tv-face">
+          <!-- Left: Recessed Glass CRT Tube -->
+          <div class="crt-housing">
+            <div class="crt-bezel">
+              <div class="crt-screen" id="crt-screen">
+                <div class="crt-scanlines" aria-hidden="true"></div>
+                <div class="crt-static" id="crt-static" aria-hidden="true"></div>
+                <div class="crt-glass" aria-hidden="true"></div>
+
+                <!-- On-Screen Display (OSD) -->
+                <div class="crt-osd" aria-live="polite">
+                  <span class="osd-ch" id="osd-channel">CH 1.1</span>
+                  <span class="osd-meta" id="osd-meta">STEREO AC-3 &middot; LIVE</span>
+                </div>
+
+                <!-- Channel 1.1: Primary Hero Broadcast -->
+                <div class="crt-channel crt-channel-1" data-ch-view="1">
+                  <div class="crt-hero-head">
+                    <img class="crt-logo" src="/logo.png" alt="OBS HomeRun retro rabbit-ears TV logo with OBS Studio emblem" width="76" height="76" />
+                    <div class="crt-eyebrow">VIRTUAL ATSC HDTV TUNER &middot; RUST ENGINE</div>
+                  </div>
+                  <h1 id="hero-title">Turn OBS Studio into a virtual HDTV tuner for Smart TVs</h1>
+                  <p class="crt-subtitle">
+                    <strong>Zero TV apps</strong> to install and no typing IP addresses with a remote.
+                    Stream your PC desktop or games natively to Samsung, LG, Sony, Roku, and any DLNA Smart TV as
+                    <strong>Channel 1.1</strong>&mdash;with <strong>~14 MB idle RAM</strong> and <strong>0% GPU overhead</strong>.
+                  </p>
+
+                  <div class="install-box">
+                    <code id="docker-cmd">docker run -d --net=host --name obs-homerun ghcr.io/bradwestness/obs-homerun:latest</code>
+                    <button type="button" class="copy-btn" id="copy-docker-btn" aria-label="Copy Docker command" title="Copy command">
+                      <svg class="icon icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                      <svg class="icon icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                      <span class="copy-label">Copy</span>
+                    </button>
+                  </div>
+
+                  <div class="cta-row">
+                    <a class="btn btn-primary" href="#quick-start"><span>Quick Start</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+                    <a class="btn btn-secondary" href="/docs/">Read the Docs</a>
+                    <a class="btn btn-secondary" href="https://github.com/bradwestness/obs-homerun">View on GitHub</a>
+                  </div>
+                </div>
+
+                <!-- Channel 3: NES / Game Input Broadcast Telemetry Preview -->
+                <div class="crt-channel crt-channel-3" data-ch-view="3" hidden>
+                  <div class="nes-screen-badge">RF INPUT &middot; CH 3 &middot; GAME MODE</div>
+                  <h2 class="crt-alt-title">PLAYER 1 READY &mdash; ZERO-APP LIVING ROOM STREAM</h2>
+                  <div class="crt-telemetry-grid">
+                    <div class="crt-tele-cell">
+                      <span class="tele-k">VIDEO PIPELINE</span>
+                      <span class="tele-v">H.264 COPY + SPS/PPS</span>
+                    </div>
+                    <div class="crt-tele-cell">
+                      <span class="tele-k">BROADCAST AUDIO</span>
+                      <span class="tele-v">ATSC AC-3 &middot; 384K</span>
+                    </div>
+                    <div class="crt-tele-cell">
+                      <span class="tele-k">IDLE FOOTPRINT</span>
+                      <span class="tele-v">~14 MB RAM &middot; 0% GPU</span>
+                    </div>
+                    <div class="crt-tele-cell">
+                      <span class="tele-k">RECOVERY</span>
+                      <span class="tele-v">AUTO-RECONNECT + STALL GUARD</span>
+                    </div>
+                  </div>
+                  <p class="crt-alt-note">
+                    Use the wooden remote or VHF dial to flip channels, or tune back to <strong>CH 1.1</strong> for the main menu.
+                  </p>
+                  <div class="cta-row">
+                    <button type="button" class="btn btn-primary" data-tune-ch="1">Back to CH 1.1</button>
+                    <a class="btn btn-secondary" href="#quick-start">Set Up Now</a>
+                  </div>
+                </div>
+
+                <!-- Channel 4: SMPTE Broadcast Color Bars -->
+                <div class="crt-channel crt-channel-4" data-ch-view="4" hidden>
+                  <div class="smpte-bars" aria-hidden="true">
+                    <span class="bar-silver"></span>
+                    <span class="bar-yellow"></span>
+                    <span class="bar-cyan"></span>
+                    <span class="bar-green"></span>
+                    <span class="bar-magenta"></span>
+                    <span class="bar-red"></span>
+                    <span class="bar-blue"></span>
+                  </div>
+                  <div class="smpte-card">
+                    <div class="smpte-badge">PLEASE STAND BY &middot; TEST PATTERN</div>
+                    <p class="smpte-text">OBS HOMERUN &middot; 239.255.255.250:1900 &middot; PORT 5004</p>
+                    <button type="button" class="btn btn-primary" data-tune-ch="1">Return to CH 1.1</button>
+                  </div>
+                </div>
+
+                <!-- Powered Off State -->
+                <div class="crt-power-off" id="crt-power-off" hidden>
+                  <div class="crt-off-glint" aria-hidden="true"></div>
+                  <button type="button" class="crt-wake-btn" id="crt-wake-btn">Press POWER to turn TV on</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Brushed Metal Control Bay (Dials, LED, Power, Speaker Grille) -->
+          <aside class="tv-control-panel" aria-label="Television controls">
+            <div class="tv-channel-led">
+              <span class="led-caption">TUNER</span>
+              <span class="led-digits" id="led-digits">1.1</span>
+            </div>
+
+            <div class="tv-dials">
+              <div class="dial-block">
+                <button
+                  type="button"
+                  class="rotary-dial"
+                  id="vhf-dial"
+                  aria-label="VHF channel dial — click to change channel"
+                  title="Turn VHF channel dial"
+                >
+                  <span class="dial-ridge" aria-hidden="true"></span>
+                </button>
+                <span class="dial-label">VHF</span>
+              </div>
+
+              <div class="dial-block">
+                <button
+                  type="button"
+                  class="rotary-dial rotary-dial-uhf"
+                  id="uhf-dial"
+                  aria-label="UHF fine tune dial — click to toggle static pulse"
+                  title="Fine-tune UHF reception"
+                >
+                  <span class="dial-ridge" aria-hidden="true"></span>
+                </button>
+                <span class="dial-label">UHF</span>
+              </div>
+            </div>
+
+            <div class="tv-power-row">
+              <button
+                type="button"
+                class="tv-power-btn"
+                id="tv-power-btn"
+                aria-pressed="true"
+                aria-label="Toggle TV power"
+                title="Power"
+              >
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
+                <span>PWR</span>
+              </button>
+              <span class="power-jewel" id="power-jewel" aria-hidden="true"></span>
+            </div>
+
+            <div class="speaker-grille" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+
+            <div class="tv-nameplate" aria-hidden="true">OBS HomeRun</div>
+          </aside>
+        </div>
+        <div class="tv-trim-bottom" aria-hidden="true"></div>
+      </div>
+
+      <!-- Mid-Century Tapered Console Legs -->
+      <div class="tv-legs" aria-hidden="true">
+        <span class="tv-leg tv-leg-left"></span>
+        <span class="tv-leg tv-leg-right"></span>
+      </div>
+    </div>
+  </div>
