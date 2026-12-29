@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  @theme('theme', '#f3eadb', '#241912')
+  @yield('seo')
+
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/">
+        <img src="/logo.png" alt="OBS HomeRun" width="30" height="30" />
+        <span>OBS HomeRun</span>
+        <span class="brand-ch" aria-hidden="true">CH 1.1</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/#how-it-works">How It Works</a>
+        <a href="/#quick-start">Quick Start</a>
+        <a href="/#config">Config</a>
+        <a href="/docs/"@yield('nav_docs')>Docs</a>
+        <a href="https://westness.cc/discord" title="Join #obs-homerun on the westness.cc Discord">Discord</a>
+        <a href="https://github.com/bradwestness/obs-homerun">GitHub</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle living room lighting" title="Toggle Late Night / Saturday Morning lighting">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    @yield('content')
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>MIT Licensed &middot; Broadcast in Rust &middot; by <a href="https://westness.cc">Brad Westness</a> &middot; Built with <a href="https://terrane.westness.cc/docs/Slipform.html">Slipform</a></span>
+      <span>
+        <a href="/docs/">Docs</a> &middot;
+        <a href="https://brad.westness.cc/2026/10/07/introducing-obs-homerun/">Launch Post</a> &middot;
+        <a href="https://github.com/bradwestness/obs-homerun/pkgs/container/obs-homerun">GHCR</a> &middot;
+        <a href="https://westness.cc/discord" title="Join #obs-homerun on the westness.cc Discord">Discord (#obs-homerun)</a> &middot;
+        <a href="https://github.com/bradwestness/obs-homerun">GitHub</a>
+      </span>
+    </div>
+  </footer>
+
+  <script type="module" src="/wasm/terrane.boot.mjs" data-wasm="/wasm/site.wasm"></script>
+</body>
+</html>
