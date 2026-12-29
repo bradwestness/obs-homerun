@@ -10,3 +10,4 @@ __pycache__/
 target/
 site/public/
 .terrane/
+**/.trn/build/
