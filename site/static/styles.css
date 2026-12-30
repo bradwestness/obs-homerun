@@ -15,6 +15,8 @@
   --accent-btn-hover: #359d99;
   --accent-secondary: #e8aa42;
   --accent-rust: #d85a32;
+  --callout-tip: #53c987;
+  --callout-important: #b58ef2;
   --code-bg: #16110e;
   --logo-bg: #1f2730;
   --wall-a: #3b2517;
@@ -49,6 +51,8 @@
   --accent-btn-hover: #175c5a;
   --accent-secondary: #b56f14;
   --accent-rust: #bf4420;
+  --callout-tip: #237a4b;
+  --callout-important: #6b46c1;
   --code-bg: #221b15;
   --logo-bg: #f6efe2;
   --wall-a: #7a4c2d;
@@ -84,6 +88,8 @@
     --accent-btn-hover: #175c5a;
     --accent-secondary: #b56f14;
     --accent-rust: #bf4420;
+    --callout-tip: #237a4b;
+    --callout-important: #6b46c1;
     --code-bg: #221b15;
     --logo-bg: #f6efe2;
     --wall-a: #7a4c2d;
@@ -1925,6 +1931,112 @@ code {
 .doc-content blockquote .icon {
   color: var(--accent-secondary);
   margin-right: 4px;
+}
+
+/* Slipform 1.1 GFM callouts, task lists & footnotes */
+.doc-content aside.callout {
+  margin: 18px 0;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg-alt);
+  color: var(--text);
+}
+
+.doc-content aside.callout .callout-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  color: var(--accent);
+}
+
+.doc-content aside.callout .callout-title svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.doc-content aside.callout.callout-note {
+  border-left-color: var(--accent);
+}
+.doc-content aside.callout.callout-note .callout-title {
+  color: var(--accent);
+}
+
+.doc-content aside.callout.callout-tip {
+  border-left-color: var(--callout-tip);
+}
+.doc-content aside.callout.callout-tip .callout-title {
+  color: var(--callout-tip);
+}
+
+.doc-content aside.callout.callout-important {
+  border-left-color: var(--callout-important);
+}
+.doc-content aside.callout.callout-important .callout-title {
+  color: var(--callout-important);
+}
+
+.doc-content aside.callout.callout-warning {
+  border-left-color: var(--accent-secondary);
+}
+.doc-content aside.callout.callout-warning .callout-title {
+  color: var(--accent-secondary);
+}
+
+.doc-content aside.callout.callout-caution {
+  border-left-color: var(--accent-rust);
+}
+.doc-content aside.callout.callout-caution .callout-title {
+  color: var(--accent-rust);
+}
+
+.doc-content aside.callout p:last-child {
+  margin-bottom: 0;
+}
+
+.doc-content li.task-item {
+  list-style: none;
+  margin-left: -1.25rem;
+}
+
+.doc-content li.task-item input[type="checkbox"] {
+  margin-right: 0.45rem;
+  accent-color: var(--accent);
+  vertical-align: middle;
+}
+
+.doc-content .footnote-ref a {
+  text-decoration: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.76rem;
+  scroll-margin-top: 72px;
+}
+
+.doc-content section.footnotes {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.doc-content section.footnotes li {
+  scroll-margin-top: 72px;
+}
+
+.doc-content .footnote-backref {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-left: 4px;
 }
 
 .doc-content pre {

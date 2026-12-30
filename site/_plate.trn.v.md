@@ -1,23 +1,24 @@
 # obs_homerun_site
 
 Pure-Terrane static site generator for **[obshomerun.westness.cc](https://obshomerun.westness.cc)**
-powered by **Slipform** (`ext/slipform/{markdown,highlight,blog}`), **Tarmac** (`views/*.trn.html`),
-and a pure-Terrane browser WebAssembly controller (`client/`, `Only: alloc, dom`) — zero Zola,
-zero Node.js, zero hand-written UI JavaScript.
+powered by **Slipform 1.1** (`ext/slipform/{markdown,highlight,blog,site_index,serve}`), **Tarmac**
+(`views/*.trn.html`), and a pure-Terrane browser WebAssembly controller (`client/`, `Only: alloc, dom`)
+with build-time internal link & `#anchor` auditing (`ssg_check_links`) and `--serve` live-reload
+preview (`slipform_serve`) — zero Zola, zero Node.js, zero hand-written UI JavaScript.
 
 ## Permissions
-- Only: `alloc, io, fs, dom`
+- Only: `alloc, async, clock, fs, io, net, rng, dom`
 
 ## Dependencies
-- `std` (allow: `alloc, io, fs`)
-- `ext/slipform` (allow: `alloc`)
+- `std` (allow: `alloc, async, clock, fs, io, net, rng`)
+- `ext/slipform` (allow: `alloc, async, clock, fs, io, net, rng`)
 - `ext/browser` (allow: `alloc, dom`)
 
 ## Entrypoint
 - `main`
 
 ## Limits
-- Wasm size: <= 256 KB
+- Wasm size: <= 768 KB
 - Memory: <= 64 MB
 - Fuel: <= 200,000,000
 - Max fn params: <= 10
