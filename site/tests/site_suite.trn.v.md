@@ -27,5 +27,10 @@ and `sitemap.xml` generation.
 
 ### `test_markdown_and_icons() -> bool`
 
-Verifies Lucide icon shortcode expansion/hydration, TOML `+++` frontmatter parsing, Slipform
-Markdown code blocks + heading anchors, and `<script>` escaping.
+Verifies Lucide icon shortcode expansion/hydration, TOML `+++` frontmatter parsing, Slipform 1.1
+Markdown code blocks + heading anchors + GFM callouts/footnotes/task lists, and `<script>` escaping.
+
+### `test_link_audit_and_ids() -> bool`
+
+Verifies `extract_html_ids` and `ext/slipform/site_index::ssg_check_links` resolve valid internal
+pages and `#anchor` fragments while flagging broken page links and missing anchors.

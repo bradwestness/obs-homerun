@@ -1,7 +1,8 @@
-; Native unit test suite for `obs_homerun_site/render` and `ext/slipform/markdown`.
+; Native unit test suite for `obs_homerun_site/render` and `ext/slipform/{markdown,site_index}`.
 (module obs_homerun_site/tests/site_suite
   (use std/text/str as tstr)
   (use ext/slipform/markdown as md)
+  (use ext/slipform/site_index as idx)
   (use obs_homerun_site/render as ren)
 
   (fn test_render_seo_and_cards
@@ -30,7 +31,7 @@
     (eff alloc)
     (ret bool)
     (body
-      (let raw "+++\ntitle = \"Guide\"\nweight = 2\n+++\n# Guide\n\n> {{ <icon name=\"lightbulb\" /> }} **Tip:** Use `ac3` and {{ <icon name=\"alert-triangle\" /> }} avoid <script>bad</script>.\n\n## Section One\n\n```bash\ndocker ps\n```\n")
+      (let raw "+++\ntitle = \"Guide\"\nweight = 2\n+++\n# Guide\n\n> {{ <icon name=\"lightbulb\" /> }} **Tip:** Use `ac3` and {{ <icon name=\"alert-triangle\" /> }} avoid <script>bad</script>.[^1]\n\n> [!TIP]\n> Enable host networking.\n\n- [x] Verify SSDP\n- [ ] Tune TV\n\n## Section One\n\n```bash\ndocker ps\n```\n\n[^1]: ATSC Dolby Digital.\n")
       (if (not (call tstr::contains (call md::md_frontmatter_get raw "title") "Guide")) (then (ret false)))
       (let exp (call ren::expand_icon_shortcodes (call md::md_strip_frontmatter raw)))
       (let rec (call md::md_render_doc_ex exp "" "" 7))
@@ -40,6 +41,29 @@
       (if (not (call tstr::contains html "<svg class=\"icon\"")) (then (ret false)))
       (if (not (call tstr::contains html "id=\"section-one\"")) (then (ret false)))
       (if (not (call tstr::contains html "class=\"code-copy\"")) (then (ret false)))
+      (if (not (call tstr::contains html "class=\"callout callout-tip\"")) (then (ret false)))
+      (if (not (call tstr::contains html "class=\"task-item\"")) (then (ret false)))
+      (if (not (call tstr::contains html "class=\"footnotes\"")) (then (ret false)))
       (if (not (call tstr::contains html "&lt;script&gt;")) (then (ret false)))
+      (ret true)))
+
+  (fn test_link_audit_and_ids
+    (params)
+    (eff alloc)
+    (ret bool)
+    (body
+      (let home "<section id=\"quick-start\"><a href=\"/docs/setup/\">Setup</a><a href=\"#quick-start\">Self</a></section>")
+      (let doc "<h2 id=\"step-1\">Step 1</h2><a href=\"/#quick-start\">QS</a><a href=\"#step-1\">Here</a>")
+      (let pages "Home\ndocs\ndocs/setup\n")
+      (let home_ids (call ren::extract_html_ids "Home" home))
+      (let doc_ids (call ren::extract_html_ids "docs/setup" doc))
+      (if (not (call tstr::contains home_ids "Home\tquick-start\n")) (then (ret false)))
+      (if (not (call tstr::contains doc_ids "docs/setup\tstep-1\n")) (then (ret false)))
+      (let ok1 (call idx::ssg_check_links "Home" home pages home_ids))
+      (if (gt (len ok1) 0) (then (ret false)))
+      (let bad_p (call idx::ssg_check_links "Home" "<a href=\"/docs/missing/\">Bad</a>" pages home_ids))
+      (if (not (call tstr::contains bad_p "broken link '/docs/missing/'")) (then (ret false)))
+      (let bad_a (call idx::ssg_check_links "Home" "<a href=\"#missing\">Bad</a>" pages home_ids))
+      (if (not (call tstr::contains bad_a "broken link '#missing'")) (then (ret false)))
       (ret true)))
 )

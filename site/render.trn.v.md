@@ -85,3 +85,15 @@ Renders one documentation card `<a class="link-card">` for `/docs/`.
 Renders a complete `sitemap.xml` document from newline-delimited canonical URLs.
 
 - Returns `len(result) >= 32`
+
+### `extract_html_ids(page_slug: bytes, html: bytes) -> bytes`
+
+Scans rendered `html` for `id="..."` attributes and emits tab-delimited `<page_slug>\t<id>\n`
+rows suitable for `ext/slipform/site_index::ssg_check_links`.
+
+- Returns `len(result) >= 0`
+
+| page_slug | html | returns |
+| --- | --- | --- |
+| "Home" | "<section id=\"quick-start\"><h2 id=\"config\">Hi</h2></section>" | "Home\tquick-start\nHome\tconfig\n" |
+| "docs/guide" | "<p>no ids</p>" | "" |
