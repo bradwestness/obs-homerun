@@ -22,12 +22,13 @@ Slipform Markdown rendering.
 
 ### `test_render_seo_and_cards() -> bool`
 
-Verifies SEO tags, JSON-LD escaping (`TechArticle` & `SoftwareApplication`), documentation cards,
-and `sitemap.xml` generation.
+Verifies SEO tags, JSON-LD escaping (`TechArticle` & `SoftwareApplication`), Tarmac 1.2 typed
+`DocCard[]` `@each ... @empty` rendering, `default(...)` title fallback, and `sitemap.trn.xml`
+generation.
 
 ### `test_markdown_and_icons() -> bool`
 
-Verifies Lucide icon shortcode expansion/hydration, TOML `+++` frontmatter parsing, Slipform 1.1
+Verifies Lucide icon shortcode expansion/hydration, TOML `+++` frontmatter parsing, Slipform 1.2
 Markdown code blocks + heading anchors + GFM callouts/footnotes/task lists, and `<script>` escaping.
 
 ### `test_link_audit_and_ids() -> bool`

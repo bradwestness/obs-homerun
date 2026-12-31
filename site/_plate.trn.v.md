@@ -1,13 +1,21 @@
 # obs_homerun_site
 
 Pure-Terrane static site generator for **[obshomerun.westness.cc](https://obshomerun.westness.cc)**
-powered by **Slipform 1.1** (`ext/slipform/{markdown,highlight,blog,site_index,serve}`), **Tarmac**
-(`views/*.trn.html`), and a pure-Terrane browser WebAssembly controller (`client/`, `Only: alloc, dom`)
-with build-time internal link & `#anchor` auditing (`ssg_check_links`) and `--serve` live-reload
-preview (`slipform_serve`) — zero Zola, zero Node.js, zero hand-written UI JavaScript.
+powered by **Slipform 1.2** (`ext/slipform/{markdown,highlight,site_index,serve}`), **Tarmac 1.2**
+(`## Models` + `views/*.trn.{html,xml}` with `@each ... @empty` and `default(...)`), and a
+pure-Terrane browser WebAssembly controller (`client/`, `Only: alloc, dom`) with build-time
+internal link & `#anchor` auditing (`ssg_check_links`) and `--serve` live-reload preview
+(`slipform_serve`) — zero Zola, zero Node.js, zero hand-written UI JavaScript.
 
 ## Permissions
 - Only: `alloc, async, clock, fs, io, net, rng, dom`
+
+## Models
+
+### `DocCard`
+- `href: string`
+- `title: string`
+- `desc: string`
 
 ## Dependencies
 - `std` (allow: `alloc, async, clock, fs, io, net, rng`)

@@ -1,9 +1,13 @@
-; Native unit test suite for `obs_homerun_site/render` and `ext/slipform/{markdown,site_index}`.
+; Native unit test suite for `obs_homerun_site` views, models, render helpers, and `ext/slipform/{markdown,site_index}`.
 (module obs_homerun_site/tests/site_suite
   (use std/text/str as tstr)
   (use ext/slipform/markdown as md)
   (use ext/slipform/site_index as idx)
+  (use obs_homerun_site/models as m)
   (use obs_homerun_site/render as ren)
+  (use obs_homerun_site/views/docs_index as v_docs_index)
+  (use obs_homerun_site/views/doc as v_doc)
+  (use obs_homerun_site/views/sitemap as v_sitemap)
 
   (fn test_render_seo_and_cards
     (params)
@@ -19,11 +23,23 @@
       (if (not (call tstr::contains seo "<title>Guide | OBS HomeRun</title>")) (then (ret false)))
       (if (not (call tstr::contains seo "A &amp; B")) (then (ret false)))
       (if (not (call tstr::contains seo "og:type\" content=\"article\"")) (then (ret false)))
-      (let card (call ren::render_doc_card "/docs/setup/" "Setup & Tuning" "Quick guide"))
-      (if (not (call tstr::contains card "href=\"/docs/setup/\"")) (then (ret false)))
-      (if (not (call tstr::contains card "Setup &amp; Tuning")) (then (ret false)))
-      (let sm (call ren::render_sitemap_xml "https://obshomerun.westness.cc/\nhttps://obshomerun.westness.cc/docs/\n"))
-      (if (not (call tstr::contains sm "<loc>https://obshomerun.westness.cc/docs/</loc>")) (then (ret false)))
+      (let docs (call m::list_new_DocCard 4))
+      (do (call m::list_push_DocCard docs (new m::DocCard "/docs/setup/" "Setup & Tuning" "Quick guide")))
+      (do (call m::list_push_DocCard docs (new m::DocCard "/docs/blank/" "" "")))
+      (let docs_html (call v_docs_index::render seo docs))
+      (if (not (call tstr::contains docs_html "href=\"/docs/setup/\"")) (then (ret false)))
+      (if (not (call tstr::contains docs_html "<h3>Setup &amp; Tuning</h3>")) (then (ret false)))
+      (if (not (call tstr::contains docs_html "<p>Quick guide</p>")) (then (ret false)))
+      (if (not (call tstr::contains docs_html "<h3>Guide</h3>")) (then (ret false)))
+      (if (call tstr::contains docs_html "No documentation guides available yet.") (then (ret false)))
+      (let empty_docs (call m::list_new_DocCard 2))
+      (let empty_html (call v_docs_index::render seo empty_docs))
+      (if (not (call tstr::contains empty_html "No documentation guides available yet.")) (then (ret false)))
+      (let fallback_doc (call v_doc::render seo "" "<p>Body</p>"))
+      (if (not (call tstr::contains fallback_doc "<h1>Guide</h1>")) (then (ret false)))
+      (let sm (call v_sitemap::render "https://obshomerun.westness.cc/\nhttps://obshomerun.westness.cc/docs/?a=1&b=2\n"))
+      (if (not (call tstr::starts_with sm "<?xml version=\"1.0\" encoding=\"UTF-8\"?>")) (then (ret false)))
+      (if (not (call tstr::contains sm "<loc>https://obshomerun.westness.cc/docs/?a=1&amp;b=2</loc>")) (then (ret false)))
       (ret true)))
 
   (fn test_markdown_and_icons
