@@ -1,4 +1,4 @@
-<!-- @params seo_html: raw, cards_html: raw -->
+<!-- @params seo_html: raw, docs: DocCard[] -->
 @extends('layouts/base.trn.html')
 @slot('seo')@raw(seo_html)@endslot
 @slot('nav_docs') aria-current="page"@endslot
@@ -13,7 +13,17 @@
 <section class="section">
   <div class="container">
     <div class="grid">
-      @raw(cards_html)
+      @each (doc in docs)
+      <a class="link-card" href="{{ doc.href }}">
+        <h3>{{ default(doc.title, 'Guide') }}</h3>
+        @if (len(doc.desc) > 0)
+        <p>{{ doc.desc }}</p>
+        @endif
+        <span class="link-card-cta"><span>Read guide</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+      </a>
+      @empty
+      <p class="section-lead">No documentation guides available yet.</p>
+      @endeach
     </div>
   </div>
 </section>

@@ -1,6 +1,6 @@
 # obs_homerun_site/main
 
-Pure-Terrane Slipform 1.1 + Tarmac static site generator entrypoint for `obshomerun.westness.cc`.
+Pure-Terrane Slipform 1.2 + Tarmac 1.2 static site generator entrypoint for `obshomerun.westness.cc`.
 
 Supports optional CLI flags:
 - `--out <dir>` (output directory; defaults to `public`)
